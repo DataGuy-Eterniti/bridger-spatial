@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BRIDGER Atlas · Kwara</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.23.0/dist/maplibre-gl.css">
+<link rel="stylesheet" href="./styles.css">
+<script type="module" src="./bootstrap.mjs"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/" title="BRIDGER home"><img src="/brand/primary-horizontal-lime.svg" alt="BRIDGER"></a>
+  <div class="identity"><strong>Atlas</strong><span>Kwara State, Nigeria</span></div>
+  <div id="map-status" role="status" class="map-status"><span class="status-dot"></span><span id="map-status-text">Initializing map</span></div>
+  <div class="top-actions"><button id="layers-panel" aria-controls="inventory-panel" aria-expanded="true" type="button">Layers</button><button id="inspect-panel" aria-controls="inspection-panel" aria-expanded="false" type="button">Inspect</button><button id="fullscreen" type="button" title="Toggle a map-only view">Map only</button></div>
+</header>
+<main id="stage" data-left="true" data-right="false">
+  <div id="map" aria-label="Interactive geographic map of Kwara"></div>
+  <aside id="inventory-panel" class="floating left" aria-label="Infrastructure and map layers">
+    <div class="panel-head"><h1>Infrastructure</h1><button class="close" id="close-left" type="button" aria-label="Hide layers">×</button></div>
+    <div class="panel-scroll">
+      <label class="label" for="search">Find a location</label>
+      <input id="search" type="search" placeholder="Road, settlement, amenity" disabled autocomplete="off">
+      <div class="hint" id="search-scope">Waiting for map data</div>
+      <div id="search-results" class="results" aria-live="polite"></div>
+      <div class="section-line"><h2>Inventory</h2><span id="inventory-status">Loading</span></div>
+      <div class="metrics">
+        <div><strong id="count-towns">—</strong><span>Settlements</span></div>
+        <div><strong id="count-roads">—</strong><span>Road ways</span></div>
+        <div><strong id="count-roundabouts">—</strong><span>Roundabout features</span></div>
+        <div><strong id="count-junctions">—</strong><span>Signals / junctions</span></div>
+      </div>
+      <div class="section-line"><h2>Map overlays</h2></div>
+      <div id="layer-controls"></div>
+      <div class="section-line"><h2>Coverage</h2></div>
+      <p class="hint" id="viewport-status">Visible map features not yet indexed.</p>
+      <div class="section-line"><h2>Street detail</h2><span id="street-zoom">Zoom in</span></div>
+      <div class="street-counts"><div><b id="street-road-count">—</b><span>Road fragments</span></div><div><b id="street-building-count">—</b><span>Building fragments</span></div><div><b id="street-poi-count">—</b><span>Named amenities</span></div></div>
+      <p class="hint">Visible tile fragments only; zoom 15+ for buildings and public amenities. Not a census or traffic count.</p>
+      <p class="hint no-feed"><span></span> No live traffic feed connected</p>
+    </div>
+  </aside>
+  <section class="map-tools" aria-label="Camera and basemap controls">
+    <div class="mode-group" role="group" aria-label="Map style">
+      <button type="button" data-mode="network" aria-pressed="true">Network</button>
+      <button type="button" data-mode="relief" aria-pressed="false">Relief</button>
+      <button type="button" data-mode="imagery" aria-pressed="false">Satellite</button>
+      <button type="button" data-mode="street" aria-pressed="false">Street detail</button>
+    </div>
+    <div class="camera-group">
+      <button type="button" id="reset" title="Fit actual Kwara boundary">Kwara</button>
+      <button type="button" id="ilorin" title="Fly to Ilorin city centre">Ilorin</button>
+      <button type="button" id="tanke" title="Tanke-Oke-Odo public neighborhood">Tanke</button>
+      <button type="button" id="unilorin" title="University of Ilorin campus">UNILORIN</button>
+      <button type="button" id="flat">Top-down</button>
+      <button type="button" id="tilt">Aerial</button>
+      <button type="button" id="orbit" aria-pressed="false">Orbit</button>
+    </div>
+    <div class="camera-readout" aria-label="Map camera readout"><span id="coords">—</span><span id="zoom-readout">—</span><span id="bearing-readout">—</span><span id="pitch-readout">—</span><span id="elevation-readout">—</span></div>
+    <p id="mode-note" class="view-note">Vector roads and settlements · map geometry, not live movement</p>
+  </section>
+  <div id="map-error" class="map-error" role="alert" hidden></div>
+  <aside id="inspection-panel" class="floating right" aria-label="Feature inspector" hidden>
+    <div class="panel-head"><h1>Feature inspector</h1><button id="close-right" type="button" class="close" aria-label="Close inspector">×</button></div>
+    <div class="panel-scroll">
+      <h2 class="feature-name" id="feature-name">No feature selected</h2>
+      <div id="feature-detail" class="hint">Select a mapped road, building, public amenity, settlement or imported feature.</div>
+      <div class="inspect-actions"><button type="button" id="focus">Fly to feature</button><button type="button" id="clear-selection">Clear</button></div>
+      <div class="section-line"><h2>Data sources</h2></div>
+      <p id="provenance" class="hint">OpenFreeMap / OpenStreetMap contributors.</p>
+      <a id="boundary-credit" href="https://www.geoboundaries.org/" hidden target="_blank" rel="noopener noreferrer">geoBoundaries credits</a>
+      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap license</a>
+      <a href="https://mapterhorn.com/attribution/" target="_blank" rel="noopener noreferrer">Mapterhorn source licenses</a>
+    </div>
+  </aside>
+  <div id="map-legend" class="legend"><i class="road"></i>Road network <i class="town"></i>Settlements <i class="boundary"></i>Boundary</div>
+</main>
+<footer><span>Static geographic intelligence · no live surveillance</span><span id="local-clock"></span></footer>
+</body>
+</html>

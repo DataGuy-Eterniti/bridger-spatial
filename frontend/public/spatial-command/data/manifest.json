@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "region": "NG-KW",
+  "layers": {
+    "boundary": {
+      "source": "geoBoundaries gbOpen",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "attribution": "GRID3",
+      "timestamp": "2022",
+      "endpoint": "https://www.geoboundaries.org/api/current/gbOpen/NGA/ADM1/",
+      "download_url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/NGA/ADM1/geoBoundaries-NGA-ADM1_simplified.geojson",
+      "source_id": "NGA-ADM1-27671186",
+      "retrieved_at": "2026-12-22T12:12:25.208344+00:00",
+      "count": 1,
+      "sha256": "a69e3a5766ca40713ec9e252d98c33b8ebecc4f11e76cea9c4377264c63e240f",
+      "file": "boundary-a69e3a5766ca4071.geojson"
+    },
+    "towns": {
+      "source": "OpenStreetMap",
+      "license": "ODbL 1.0",
+      "endpoint": "https://overpass.private.coffee/api/interpreter",
+      "query_sha256": "f9071f66ebaf5ac9d7cd892d9f1f4244a2931733fa099e68482d89daeb2961b1",
+      "timestamp": "2026-05-31T22:37:44Z",
+      "retrieved_at": "2026-12-22T12:16:09.236613+00:00",
+      "count": 334,
+      "sha256": "22bbba5572eb51fadfb90a2608a9407c39bbb38bf0636e55bf0ab67f15fceb24",
+      "file": "towns-22bbba5572eb51fa.geojson"
+    }
+  },
+  "generated_at": "2026-12-22T12:16:09.236613+00:00"
+}

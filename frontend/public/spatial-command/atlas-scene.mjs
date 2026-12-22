@@ -1,0 +1,139 @@
+// Independent map presentation controller, intentionally not tied to the inventory loader.
+// Only tile-backed real geometry is shown; no invented buildings or traffic.
+export const DEM = {type:"raster-dem",url:"https://tiles.mapterhorn.com/tilejson.json",tileSize:512,encoding:"terrarium",maxzoom:12,attribution:'<a href="https://mapterhorn.com/attribution/">Mapterhorn terrain / source credits</a>'};
+export const IMAGERY = {type:"raster",tiles:["https://tiles.mapterhorn.com/imagery/{z}/{x}/{y}.webp"],tileSize:512,maxzoom:13,attribution:'<a href="https://mapterhorn.com/attribution/">Copernicus Sentinel-2 / Mapterhorn</a>'};
+export const MODE_NOTES={
+ network:"OpenStreetMap vector network · mapped geometry, not live movement",
+ relief:"Mapterhorn DEM relief · elevation model, not surveyed road heights",
+ imagery:"Copernicus Sentinel-2 imagery · 10 m global source, not live or street-level",
+ street:"OpenStreetMap street geometry and mapped amenities · no live traffic or street video"
+};
+const visible=(map,id,on)=>{if(map.getLayer(id))map.setLayoutProperty(id,"visibility",on?"visible":"none");};
+export class AtlasScene{
+ constructor(map,{onChange=()=>{},onWarning=()=>{}}={}){
+  this.map=map;this.onChange=onChange;this.onWarning=onWarning;this.mode="network";this.terrain=false;this.buildings=false;this.buildingAvailable=false;
+  this.baseRoads=[];this.streetLayers=[];this.streetAvailable=false;this.baseFills=[];this.baseBuildingFills=[];this.fills=new Map();this.failed=new Set();this.roads=true;
+ }
+ initialize(){
+  const m=this.map, layers=[...(m.getStyle().layers||[])];
+  this.baseRoads=layers.filter(l=>l["source-layer"]==="transportation"&&l.type==="line").map(l=>l.id);
+  this.baseFills=layers.filter(l=>l.type==="fill"&&l["source-layer"]!=="building").map(l=>l.id);
+  this.baseBuildingFills=layers.filter(l=>l.type==="fill"&&l["source-layer"]==="building").map(l=>l.id);
+  this.fills=new Map(layers.map(l=>[l.id,l.layout?.visibility||"visible"]));
+  for(const l of layers){
+   try{
+    if(l.type==="background")m.setPaintProperty(l.id,"background-color","#081919");
+    if(l.type==="fill"&&["water","landcover","landuse","park"].includes(l["source-layer"]))m.setPaintProperty(l.id,"fill-color",l["source-layer"]==="water"?"#16464d":l["source-layer"]==="landcover"?"#304b35":"#203b31");
+    if(this.baseRoads.includes(l.id)){
+      m.setPaintProperty(l.id,"line-color",["match",["get","class"],"motorway","#d7f780","trunk","#b8dc6f","primary","#7ce2b9","secondary","#57bfb9","tertiary","#408e8e","#315b5a"]);
+      // Preserve the provider's map-width scaling; only brighten the visual hierarchy.
+    }
+   }catch(_){}
+  }
+  // The detailed overlays use the same vector source, so they remain available
+  // without any new remote provider or statewide Overpass extraction.
+  this.installStreetLayers(layers);
+  // Draw a restrained halo from the actual vector transportation source even
+  // when the independently imported statewide road inventory is unavailable.
+  const transport=layers.find(l=>l["source-layer"]==="transportation"&&l.type==="line");
+  if(transport){try{
+    m.addLayer({id:"atlas-network-halo",source:transport.source,"source-layer":"transportation",type:"line",minzoom:6,filter:["in",["get","class"],["literal",["motorway","trunk","primary","secondary","tertiary"]]],paint:{"line-color":"#95e5b9","line-width":["interpolate",["linear"],["zoom"],6,2,12,6,16,10],"line-blur":2.5,"line-opacity":0.16}},transport.id);
+    this.baseRoads.push("atlas-network-halo");
+  }catch(e){console.warn("Road halo unavailable",e);}}
+  const buildingSource=layers.find(l=>l["source-layer"]==="building")?.source;
+  try{
+   if(!buildingSource&&!m.getSource("atlas-buildings"))m.addSource("atlas-buildings",{type:"vector",url:"https://tiles.openfreemap.org/planet"});
+   const firstLabel=layers.find(l=>l.type==="symbol")?.id;
+   m.addLayer({id:"atlas-building-volume",type:"fill-extrusion",source:buildingSource||"atlas-buildings","source-layer":"building",minzoom:14.5,filter:["all",["has","render_height"],[">",["to-number",["get","render_height"],0],0],["!=",["get","hide_3d"],true]],layout:{visibility:"none"},paint:{"fill-extrusion-color":["interpolate",["linear"],["to-number",["get","render_height"],0],0,"#36544f",12,"#578478",45,"#a9d9b4"],"fill-extrusion-height":["to-number",["get","render_height"],0],"fill-extrusion-base":["max",0,["to-number",["get","render_min_height"],0]],"fill-extrusion-opacity":0.86}},firstLabel);
+   this.buildingAvailable=true;
+  }catch(e){console.warn("Building extrusion unavailable",e);}
+  this.emit();
+ }
+ installStreetLayers(layers){
+  const m=this.map;
+  const transport=layers.find(l=>l["source-layer"]==="transportation"&&l.type==="line");
+  const building=layers.find(l=>l["source-layer"]==="building");
+  const poi=layers.find(l=>l["source-layer"]==="poi");
+  const named=layers.find(l=>l["source-layer"]==="transportation_name");
+  const source=transport?.source||building?.source||poi?.source;
+  if(!source)return;
+  const firstLabel=layers.find(l=>l.type==="symbol")?.id;
+  const add=(layer,before)=>{
+   try{m.addLayer({...layer,layout:{...(layer.layout||{}),visibility:"none"}},before);this.streetLayers.push(layer.id);}
+   catch(e){console.warn("Street layer unavailable",layer.id,e);}
+  };
+  const roadFilter=["in",["get","class"],["literal",["motorway","trunk","primary","secondary","tertiary","minor","service","path","track"]]];
+  add({id:"atlas-street-road-casing",type:"line",source:transport?.source||source,"source-layer":"transportation",minzoom:14,filter:roadFilter,paint:{"line-color":"#0a211d","line-width":["interpolate",["linear"],["zoom"],14,1.7,17,5,19,9],"line-opacity":0.92}},firstLabel);
+  add({id:"atlas-street-roads",type:"line",source:transport?.source||source,"source-layer":"transportation",minzoom:14,filter:roadFilter,paint:{"line-color":["match",["get","class"],"motorway","#d4f53c","trunk","#c9e77d","primary","#bbe4a8","secondary","#91d6bc","tertiary","#77c6b8","minor","#599c9b","service","#44827d","path","#587b6d","#426d64"],"line-width":["interpolate",["linear"],["zoom"],14,0.7,17,2.8,19,5],"line-opacity":0.94}},firstLabel);
+  add({id:"atlas-street-footprints",type:"fill",source:building?.source||source,"source-layer":"building",minzoom:15,paint:{"fill-color":"#58796c","fill-opacity":0.43,"fill-outline-color":"#a0d1b4"}},firstLabel);
+  // Dedicated named road label layer and public amenity markers. Source tags only.
+  if(m.getStyle().glyphs){
+   add({id:"atlas-street-names",type:"symbol",source:named?.source||source,"source-layer":"transportation_name",minzoom:14.5,filter:["any",["has","name"],["has","ref"]],layout:{"symbol-placement":"line","text-field":["coalesce",["get","name"],["get","ref"],""],"text-size":11,"text-max-angle":35,"text-padding":4},paint:{"text-color":"#e9f4df","text-halo-color":"#0a211d","text-halo-width":1.4}});
+   const publicFilter=["all",["has","name"],["any",["in",["get","class"],["literal",["school","college","university","hospital","clinic","pharmacy","fuel","bus","bus_station","shop","marketplace","library","park","townhall","public_building","sports_centre","stadium"]]],["in",["get","subclass"],["literal",["school","college","university","hospital","clinic","pharmacy","fuel","bus_station","marketplace","library","park","sports_centre","stadium"]]]]];
+   add({id:"atlas-street-amenities",type:"circle",source:poi?.source||source,"source-layer":"poi",minzoom:15,filter:publicFilter,paint:{"circle-radius":4.5,"circle-color":"#d4f53c","circle-stroke-width":1.5,"circle-stroke-color":"#15312b"}},firstLabel);
+   add({id:"atlas-street-amenity-label",type:"symbol",source:poi?.source||source,"source-layer":"poi",minzoom:15.7,filter:publicFilter,layout:{"text-field":["get","name"],"text-offset":[0,1],"text-size":10,"text-anchor":"top","text-max-width":14},paint:{"text-color":"#e5f4ca","text-halo-color":"#0b231d","text-halo-width":1.3}});
+  }
+  this.streetAvailable=this.streetLayers.includes("atlas-street-roads");
+ }
+ showStreet(on){
+  for(const id of this.streetLayers)visible(this.map,id,Boolean(on&&(!(id.includes("road")||id==="atlas-street-names")||this.roads)));
+ }
+ firstOverlay(){
+  return (this.map.getStyle().layers||[]).find(l=>l.type==="line"||l.type==="symbol"||l.type==="fill-extrusion")?.id;
+ }
+ prepareDEM(){
+  const m=this.map;
+  if(this.failed.has("atlas-dem"))throw Error("Terrain source failed");
+  if(!m.getSource("atlas-dem"))m.addSource("atlas-dem",DEM);
+  if(!m.getLayer("atlas-hillshade"))m.addLayer({id:"atlas-hillshade",source:"atlas-dem",type:"hillshade",layout:{visibility:"none"},paint:{"hillshade-shadow-color":"#051813","hillshade-highlight-color":"#98b28c","hillshade-accent-color":"#142921","hillshade-exaggeration":0.45}},this.firstOverlay());
+ }
+ prepareImagery(){
+  const m=this.map;
+  if(this.failed.has("atlas-imagery"))throw Error("Imagery source failed");
+  if(!m.getSource("atlas-imagery"))m.addSource("atlas-imagery",IMAGERY);
+  if(!m.getLayer("atlas-satellite"))m.addLayer({id:"atlas-satellite",source:"atlas-imagery",type:"raster",layout:{visibility:"none"},paint:{"raster-opacity":0.9,"raster-brightness-max":0.82,"raster-saturation":-0.13}},this.firstOverlay());
+ }
+ setRoads(on){this.roads=Boolean(on);for(const id of this.baseRoads)visible(this.map,id,on);this.showStreet(this.mode==="street");this.emit();}
+ setBuildings(on){
+  this.buildings=Boolean(on&&this.buildingAvailable);
+  visible(this.map,"atlas-building-volume",this.buildings);
+  this.emit();return this.buildings;
+ }
+ setTerrain(on){
+  const m=this.map;
+  try{
+   if(on){this.prepareDEM();m.setTerrain({source:"atlas-dem",exaggeration:1.2});visible(m,"atlas-hillshade",true);}
+   else{m.setTerrain(null);visible(m,"atlas-hillshade",false);}
+   this.terrain=Boolean(on);this.emit();return true;
+  }catch(error){this.terrain=false;try{m.setTerrain(null);visible(m,"atlas-hillshade",false);}catch(_){}this.emit();this.onWarning("Elevation source unavailable. Flat map remains active.");return false;}
+ }
+ setMode(mode){
+  if(!Object.hasOwn(MODE_NOTES,mode))return;
+  if(mode==="imagery"){
+   try{
+    this.prepareImagery();
+    // Restore vector fill state when leaving imagery; retain roads and labels above raster.
+    for(const id of this.baseFills)visible(this.map,id,false);
+    for(const id of this.baseBuildingFills)visible(this.map,id,false);
+    visible(this.map,"atlas-satellite",true);
+    this.mode="imagery";this.showStreet(false);this.setTerrain(true);
+   }catch(error){this.onWarning("Satellite imagery unavailable. Showing vector network.");this.setMode("network");return;}
+  }else{
+   visible(this.map,"atlas-satellite",false);
+   for(const id of [...this.baseFills,...this.baseBuildingFills])visible(this.map,id,this.fills.get(id)!=="none");
+   this.mode=mode;this.showStreet(mode==="street");this.setTerrain(mode==="relief");
+   if(mode==="street")this.setBuildings(true);
+   if(mode==="relief"&&!this.terrain)this.mode="network";
+  }
+  this.emit();
+ }
+ handleError(source){
+  // Fail once for a source in this session; don't continually switch or retry.
+  if(!["atlas-imagery","atlas-dem"].includes(source)||this.failed.has(source))return false;
+  this.failed.add(source);
+  if(source==="atlas-imagery"&&this.mode==="imagery"){this.setMode("network");this.onWarning("Satellite tiles failed; returned to network view.");}
+  if(source==="atlas-dem"&&this.terrain){const wasRelief=this.mode==="relief";this.setTerrain(false);if(wasRelief)this.setMode("network");this.onWarning("Terrain tiles failed; flat map remains usable.");}
+  return true;
+ }
+ emit(){this.onChange({mode:this.mode,terrain:this.terrain,buildings:this.buildings,buildingAvailable:this.buildingAvailable,streetAvailable:this.streetAvailable,roads:this.roads,failed:new Set(this.failed)});}
+}

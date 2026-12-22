@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
 import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import type { Agency } from "./api";
 import { AGENCY_TITLE, AuthProvider, PORTAL_PATH, useAuth } from "./auth";
@@ -18,6 +18,8 @@ import Portal from "./pages/Portal";
 import Scenarios from "./pages/Scenarios";
 import { GuideButton, GuideCard, GuideEnterVio, GuideProvider } from "./guide/Guide";
 
+const Spatial = lazy(() => import("./pages/Spatial"));
+
 type NavItem = { to: string; label: string; end?: boolean; guide?: string };
 
 const OPS_NAV: NavItem[] = [
@@ -25,6 +27,7 @@ const OPS_NAV: NavItem[] = [
   { to: "/investigate", label: "Investigate", guide: "tab-investigate" },
   { to: "/cases", label: "Cases", guide: "tab-cases" },
   { to: "/audit", label: "Audit trail" },
+  { to: "/spatial", label: "Spatial View" },
   { to: "/track", label: "Citizen tracker", guide: "tab-track" },
 ];
 
@@ -82,6 +85,7 @@ function Footer() {
           <div className="mt-4"><SandboxBadge /></div>
           <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
             <Link to="/scenarios" className="text-ion hover:underline">Scenarios</Link>
+            <Link to="/spatial" className="text-ion hover:underline">Spatial View</Link>
             <Link to="/track" className="text-ion hover:underline">Track an application</Link>
           </p>
         </div>
@@ -184,6 +188,7 @@ export default function App() {
             <Route path="/portal/vio" element={<RequireWorkspace agency="VIO"><Portal agency="VIO" /></RequireWorkspace>} />
             <Route path="/portal/frsc" element={<RequireWorkspace agency="FRSC"><Portal agency="FRSC" /></RequireWorkspace>} />
             <Route path="/scenarios" element={<Scenarios />} />
+            <Route path="/spatial" element={<Suspense fallback={<Loading label="Loading spatial view" />}><Spatial /></Suspense>} />
             <Route path="/guide/vio" element={<GuideEnterVio />} />
             <Route path="/track" element={<Citizen />} />
             <Route path="/track/:id" element={<Citizen />} />

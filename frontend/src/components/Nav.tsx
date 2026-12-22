@@ -6,6 +6,7 @@ import { Icon } from "./icons";
 import { BUTTON, buttonBase } from "./ui";
 
 const PORTALS: { to: string; title: string; desc: string; icon: () => ReactNode }[] = [
+  { to: "/spatial", title: "Spatial View", desc: "Explore the synthetic agency network in 3D.", icon: Icon.Operations },
   { to: "/ops", title: "Operations", desc: "Investigate, resolve and audit across agencies.", icon: Icon.Operations },
   { to: "/portal/kwirs", title: "KW-IRS portal", desc: "Payment records Bridger reads and reconciles.", icon: Icon.Revenue },
   { to: "/portal/vio", title: "VIO portal", desc: "Competency endorsements and cases routed to VIO.", icon: Icon.Inspection },
@@ -137,6 +138,7 @@ export default function Nav() {
             <nav aria-label="Mobile" className="flex flex-col px-2 py-2">
               {SECTIONS.map((s) => <Link key={s.hash} to={{ pathname: "/", hash: s.hash }} className={link}>{s.label}</Link>)}
               <Link to="/scenarios" className={link}>Scenarios</Link>
+              <Link to="/spatial" className={link}>Spatial View</Link>
               <Link to="/track" className={link}>Track an application</Link>
             </nav>
             <p className="label border-t border-grid px-4 pt-3">Portals</p>
