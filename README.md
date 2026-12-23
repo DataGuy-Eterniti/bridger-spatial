@@ -1,351 +1,278 @@
-<p align="center">
-  <img src="docs/assets/bridger-banner.svg" alt="Bridger — Agentic Governance System for Public Service" width="100%">
-</p>
+[![BRIDGER Atlas — Spatial Infrastructure Intelligence](docs/assets/bridger-atlas-banner.svg)](docs/assets/bridger-atlas-banner.svg)
 
-<p align="center">Agentic Governance System for Public Service: an AI agent that investigates KW-IRS, VIO and FRSC record mismatches, fixes routine cases behind a policy gate and routes the rest.</p>
+**Spatial infrastructure intelligence for Kwara State, Nigeria.** BRIDGER Atlas brings public geographic data, a regional aerial view, street-level map geometry and governance workflow replay into one interactive browser-based spatial workspace.
 
-<!-- Links bar (mirrored in docs/SUBMISSION.md and frontend/public/llms.txt). Replace the text between the VIDEO and
-     DECK markers with the link once it exists. -->
-<p align="center">
-  <b>Live demo:</b> <a href="https://eterniti-bridger.hf.space">eterniti-bridger.hf.space</a> ·
-  <b>Demo video:</b> <!-- VIDEO --><a href="https://drive.google.com/file/d/1F7KWgFKzBAXhO61dADFjnJrNuuG7PO9u/view">Google Drive</a><!-- /VIDEO --> ·
-  <b>Pitch deck (PDF):</b> <!-- DECK --><a href="https://drive.google.com/file/d/1JtbSb_wZethzqHBNrfcDqGTpTNPdLksY/view?usp=sharing">Google Drive</a><!-- /DECK --> ·
-  <b>Scenarios:</b> <a href="https://eterniti-bridger.hf.space/scenarios">eterniti-bridger.hf.space/scenarios</a> ·
-  <b>Evaluation:</b> <a href="results/EVALUATION.md">results/EVALUATION.md</a>
-</p>
+**Current build:** v3.1 · **Pilot area:** Ilorin, Tanke and the University of Ilorin · **Program:** [PICO Space Program](https://picospaceprogram.com/) · **Development status:** [PICO_PROJECT.md](PICO_PROJECT.md)
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Kwara_AI_Summit_2.0-Hackathon-000000?style=for-the-badge&labelColor=000000&color=00C2FF" alt="Kwara AI Summit 2.0 Hackathon">
-  <img src="https://img.shields.io/badge/Track-Govern_·_AI_for_Public_Services-000000?style=for-the-badge&labelColor=000000&color=24272D" alt="Govern track">
-  <img src="https://img.shields.io/badge/Data-Synthetic_Sandbox_Only-000000?style=for-the-badge&labelColor=000000&color=FFB020" alt="Synthetic sandbox data only">
-</p>
+![PICO Space Program](https://img.shields.io/badge/PICO_Space_Program-Builder_Project-D4F53C?style=for-the-badge&labelColor=081919)
+![Kwara State](https://img.shields.io/badge/Kwara_State-Nigeria-57BFB9?style=for-the-badge&labelColor=081919)
+![Browser prototype](https://img.shields.io/badge/Status-Browser_Prototype-A6D4BD?style=for-the-badge&labelColor=081919)
 
-<p align="center">
-  <a href="https://github.com/DataGuy-Eterniti/bridger/actions/workflows/ci.yml"><img src="https://github.com/DataGuy-Eterniti/bridger/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
-  <img src="https://img.shields.io/badge/Python-3.12-000000?style=flat-square&logo=python&logoColor=00C2FF&labelColor=0C0D10">
-  <img src="https://img.shields.io/badge/FastAPI-backend-000000?style=flat-square&logo=fastapi&logoColor=00C2FF&labelColor=0C0D10">
-  <img src="https://img.shields.io/badge/React-TypeScript-000000?style=flat-square&logo=react&logoColor=00C2FF&labelColor=0C0D10">
-  <img src="https://img.shields.io/badge/Tailwind-CSS-000000?style=flat-square&logo=tailwindcss&logoColor=00C2FF&labelColor=0C0D10">
-  <img src="https://img.shields.io/badge/SQLite-persistence-000000?style=flat-square&logo=sqlite&logoColor=00C2FF&labelColor=0C0D10">
-  <img src="https://img.shields.io/badge/OpenRouter-LLM_tool_calling-000000?style=flat-square&labelColor=0C0D10&color=00C2FF">
-  <img src="https://img.shields.io/badge/Built_with-Claude_Code-000000?style=flat-square&logo=anthropic&logoColor=00C2FF&labelColor=0C0D10">
-  <img src="https://img.shields.io/badge/Tests-pytest-000000?style=flat-square&logo=pytest&logoColor=00C2FF&labelColor=0C0D10">
-</p>
+[![CI](https://github.com/DataGuy-Eterniti/bridger-spatial/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/DataGuy-Eterniti/bridger-spatial/actions/workflows/ci.yml)
+![Tests](https://img.shields.io/badge/Frontend_tests-68%2F68_passed-D4F53C?style=flat-square&labelColor=0C0D10)
+![MapLibre](https://img.shields.io/badge/MapLibre_GL-Geospatial-57BFB9?style=flat-square&labelColor=0C0D10)
+![React](https://img.shields.io/badge/React-TypeScript-57BFB9?style=flat-square&logo=react&logoColor=57BFB9&labelColor=0C0D10)
+![Three.js](https://img.shields.io/badge/Three.js-Workflow_3D-A6D4BD?style=flat-square&logo=threedotjs&logoColor=A6D4BD&labelColor=0C0D10)
+![Python](https://img.shields.io/badge/Python-3.12-57BFB9?style=flat-square&logo=python&logoColor=57BFB9&labelColor=0C0D10)
+![FastAPI](https://img.shields.io/badge/FastAPI-Backend-57BFB9?style=flat-square&logo=fastapi&logoColor=57BFB9&labelColor=0C0D10)
+![Traffic feeds](https://img.shields.io/badge/Live_traffic-Not_connected-E1B971?style=flat-square&labelColor=0C0D10)
 
-<p align="center">
-  <a href="#-live-demo"><b>Try it</b></a> ·
-  <a href="#-results"><b>Results</b></a> ·
-  <a href="#-how-it-works"><b>How it works</b></a> ·
-  <a href="#-quick-start"><b>Quick start</b></a> ·
-  <a href="#-demo-scenarios"><b>Scenarios</b></a> ·
-  <a href="#-ai-agents-and-tools-used"><b>AI disclosure</b></a>
-</p>
+[**Try it**](#-try-it) · [**What Atlas does**](#-what-atlas-does) · [**How it works**](#-how-it-works) · [**Results**](#-results) · [**PICO roadmap**](#-pico-roadmap) · [**Quick start**](#-quick-start) · [**AI disclosure**](#-ai-agents-and-tools-used)
 
 ---
 
-## ◼ What Bridger does
+## ◼ What Atlas does
 
-**Bridger: Agentic Governance System for Public Service.**
+**BRIDGER Atlas is the spatial extension of [BRIDGER](https://github.com/DataGuy-Eterniti/bridger), an agentic governance prototype originally developed for the Kwara AI Summit 2.0 hackathon.**
 
-**Bridger is an agentic AI coordination layer for government services.** It sits between existing agency systems, here a state revenue service, a vehicle inspection office and a federal licensing authority, and does the work that usually falls between them. When their records disagree, it investigates, checks the evidence, resolves routine cases it is authorised to fix, recovers from outages and hands everything else to the responsible agency with a full audit trail.
+The original project investigates record mismatches across simulated KW-IRS, VIO and FRSC services. Atlas adds geographic context: users can explore the state, move into Ilorin neighbourhoods and inspect mapped roads, settlements, public amenities and available building geometry. A separate workflow replay retains the governance model and its nine synthetic scenarios.
 
-It does **not** replace any agency database, issue licences, collect payments or take enforcement decisions.
+> **Explore the infrastructure. Understand the process. Preserve the authority.**
 
-> **Automate the process, preserve the authority.**
+Atlas does not claim to provide a live surveillance system, traffic enforcement, licence issuance or access to operational government records.
 
 ## ◼ The problem
 
-Nigeria's driver's licence journey crosses several institutions, each with its own system: state revenue for payment, the Vehicle Inspection Office for competency, and the FRSC for capture and issue. Each step can be digital while the journey as a whole stalls. Payment is confirmed in one system but shows as pending in another. A missing endorsement blocks the next step. Verification portals disagree.
+Infrastructure information and public-service workflows are often encountered separately. A geographic viewer can make it easier to understand how roads, settlements and public facilities relate to the wider state, while agency workflow replay demonstrates how institutional handoffs and exceptions can be handled.
 
-| Evidence | What it shows |
-|---|---|
-| [Kwara State driver's licence procedures](https://kwarastate.gov.ng/wp-content/uploads/PROCEDURES-FOR-OBTAINING-DRIVERS-LICENSE-IN-KWARA-STATE.pdf) | Payment, VIO endorsement and FRSC capture are separate steps across agencies |
-| [FIJ investigation: Registered, Unassigned, Invalid](https://fij.ng/article/registered-unassigned-invalid-investigating-frscs-unreliable-number-plate-verification-portal/) | Different government portals returned conflicting results for the same vehicles |
-| [Premium Times, Oct 2025](https://www.premiumtimesng.com/news/more-news/830019-reps-move-to-end-prolonged-delays-in-drivers-licence-issuance-commence-investigation.html) | The House of Representatives moved to address licence-issuance backlogs |
+Atlas explores a spatial approach to these two problems:
 
-These sources motivate the project. They are not evidence of current nationwide failure rates, and FRSC has since reported reforms. Full register and limits: [`research/REFERENCES.md`](research/REFERENCES.md).
+| Need | Atlas response |
+| --- | --- |
+| Regional context | Kwara overview, administrative boundary and settlements |
+| Neighbourhood detail | Explore mapped roads, smaller streets, buildings and public amenities |
+| Spatial orientation | Tilt, zoom, pan, orbit and presets for Ilorin, Tanke and UNILORIN |
+| Feature-level information | Search visible map names and inspect available provider attributes |
+| Governance understanding | Replay the inherited synthetic agency workflow scenarios |
+| Trustworthy information | Label map provenance, geographic coverage and missing observations rather than inventing data |
+
+The original BRIDGER research is retained in [research/REFERENCES.md](research/REFERENCES.md) and [research/LIMITATIONS.md](research/LIMITATIONS.md). Atlas is a prototype, not a measured assessment of real-world road coverage, government performance or safety outcomes.
+
+## ◼ Try it
+
+**Atlas runs locally.** Open the [Quick start](#-quick-start) below, then visit `http://localhost:5173/spatial-command/index.html` (or `http://localhost:5173/spatial` for the combined map and workflow experience).
+
+### Explore Kwara in 30 seconds
+
+1. Open **Kwara** to see the state-level view.
+2. Select **Relief** or **Satellite**, then use **Aerial** or **Orbit** to explore terrain.
+3. Select **Tanke** or **UNILORIN** to move into the street-detail view.
+4. Zoom further to inspect mapped roads and buildings; click a mapped feature to see its available attributes.
+5. Open the combined `/spatial` route and select the workflow view to replay the inherited agency scenarios.
+
+The map needs internet access for external tiles and browser modules, and a compatible WebGL renderer. No private traffic key or paid model call is required for browsing Atlas.
+
+### Four map modes
+
+| Mode | What appears | Data |
+| --- | --- | --- |
+| Network | Roads, administrative boundary when loaded, settlements | OpenFreeMap / OpenStreetMap and local inventory |
+| Relief | Shaded elevation and optional 3D terrain | Mapterhorn DEM |
+| Satellite | Regional earth imagery and optional elevation | Sentinel-2 imagery via Mapterhorn; 10 m global source |
+| Street detail | Local roads, service roads, paths, building footprints and named public amenities where mapped | OpenStreetMap vector tiles via OpenFreeMap |
+
+At street zoom, vector geometry provides additional mapped detail; it does **not** turn regional satellite imagery into a live or high-resolution street feed.
+
+### Street-detail coverage
+
+| Zoom | Detail |
+| --- | --- |
+| 14+ | Local street and path network |
+| 14.5+ | 3D building volumes where provider render heights are available |
+| 15+ | Mapped building footprints and selected named amenities |
+| 16.6 | Initial aerial preset for Tanke and the University of Ilorin |
+
+Coverage varies with the source. Missing buildings or roads are not fabricated. Street counts represent visible tile fragments, not an exhaustive statewide census.
 
 ## ◼ How it works
 
 ```mermaid
 flowchart LR
-    C[Citizen tracker] --> API
-    O[Officer console] --> API
-    API[Bridger API<br/>roles · validation] --> AG[Agent orchestrator<br/>LLM tool calling]
-    AG --> POL{Policy engine<br/>deterministic}
-    POL --> REC[Reconciliation<br/>exact matching]
-    POL --> WF[Workflow state machine]
-    POL --> Q[(Retry queue<br/>SQLite)]
-    AG --> AD[Agency adapters<br/>HTTP · Pydantic]
-    AD --> K[KW-IRS sandbox]
-    AD --> V[VIO sandbox]
-    AD --> F[FRSC sandbox]
-    AG --> AU[(Cases · audit log)]
+    O["OpenStreetMap / OpenFreeMap"] --> T["Vector road and building tiles"]
+    M["Mapterhorn"] --> D["Elevation and satellite tiles"]
+    G["geoBoundaries + OSM import"] --> I["Validated local inventory"]
+    T --> A["Atlas scene controller"]
+    D --> A
+    I --> A
+    A --> V["MapLibre browser map"]
+    V --> C["Camera, overlays and feature inspector"]
+    S["Synthetic scenario fixtures"] --> R["Three.js workflow replay"]
+    C --> U["BRIDGER Spatial workspace"]
+    R --> U
+    B["Inherited BRIDGER API"] --> W["Policy-gated investigations"]
+    W --> P["Simulated KW-IRS / VIO / FRSC"]
 ```
 
-**The agent cycle:** observe → plan → call tools → evaluate evidence → adapt → resolve or escalate → **re-verify** → record.
+**Two independent experiences:** the Atlas geographic viewer and the inherited governance workflow. The map does not use simulated agency events as real street observations. The workflow does not receive live government or traffic feeds.
 
-- **The LLM chooses the investigation.** It decides which agency to query next and how to read the evidence.
-- **Code holds the authority.** Exact matching, permissions and the one allowed sandbox correction are deterministic Python. The model cannot grant itself access.
-- **"Unavailable" is never treated as "invalid".** Outages go to a persistent retry queue. If retries run out, Bridger opens a technical case and does not guess.
-- **Agency data is untrusted.** Instructions hidden inside a record are treated as data (tested).
-
-## ◼ Live demo
-
-<!-- DEMO:START -->
-🔗 **Demo:** [eterniti-bridger.hf.space](https://eterniti-bridger.hf.space) · All agency integrations are **simulated** with synthetic records.
-
-### Try it in 30 seconds
-
-1. Open the demo: [eterniti-bridger.hf.space](https://eterniti-bridger.hf.space) (use this direct link; sign-in does not work inside the
-   embedded frame on the Hugging Face Space page).
-2. Click **Enter as Ops (demo)**. No password needed. A short guide opens in the bottom-right corner and walks you
-   through the whole loop in 7 steps (the **Guide** button in the Ops header reopens it).
-3. Open **Investigate**, pick **DRV-DEMO-001**, choose **AI agent**, then **Start investigation**. Watch the tool calls,
-   the policy gate and the RESOLVED verdict.
-4. Then try **DRV-DEMO-003** (blocked: the VIO endorsement is missing, so the case is routed to VIO), and open the
-   **Scenarios** tab.
-
-The other buttons (**Enter as KW-IRS officer (demo)**, **Enter as VIO officer (demo)**, **Enter as FRSC officer
-(demo)**) open each agency's portal. Public pages (the landing page, `/track` and `/scenarios`) open without signing in.
-
-### Screenshots
-
-Dark theme, 1280 px, synthetic data. Click an image for the full size.
-
-<table>
-<tr>
-<td width="50%" valign="top"><b>1. Judge guide: one click in, step by step</b><br><a href="docs/assets/screens/01-judge-guide.webp"><img src="docs/assets/screens/01-judge-guide.webp" alt="Bridger Ops overview in dark theme with the judge guide card open at step 1 of 7, welcoming the operations officer" width="100%"></a></td>
-<td width="50%" valign="top"><b>2. Agent run: reads 3 agencies, gets approval, fixes</b><br><a href="docs/assets/screens/02-agent-run-resolved.webp"><img src="docs/assets/screens/02-agent-run-resolved.webp" alt="DRV-DEMO-001 investigation timeline with the approved FRSC payment fix outlined and the verdict marked RESOLVED" width="100%"></a></td>
-</tr>
-<tr>
-<td width="50%" valign="top"><b>3. Not allowed to fix: sent to VIO</b><br><a href="docs/assets/screens/03-blocked-sent-to-vio.webp"><img src="docs/assets/screens/03-blocked-sent-to-vio.webp" alt="DRV-DEMO-003 investigation: the case is routed to VIO and the verdict is BLOCKED with VIO as the blocking agency" width="100%"></a></td>
-<td width="50%" valign="top"><b>4. VIO officer acts, case closes itself</b><br><a href="docs/assets/screens/04-vio-case-closes.webp"><img src="docs/assets/screens/04-vio-case-closes.webp" alt="VIO portal after the officer records the missing endorsement for DRV-DEMO-003; Bridger re-checks and the case is RESOLVED" width="100%"></a></td>
-</tr>
-<tr>
-<td width="50%" valign="top"><b>5. Nine test cases, replayed in plain words</b><br><a href="docs/assets/screens/05-scenarios-plain-words.webp"><img src="docs/assets/screens/05-scenarios-plain-words.webp" alt="Scenarios page with nine numbered case cards and a chat panel where the agent explains each step in plain words" width="100%"></a></td>
-<td width="50%" valign="top"><b>6. Results: 9/9 cases, about 3 US cents in total</b><br><sub>One case shown (S02); totals for all nine are in <a href="#-results">Results</a>.</sub><br><a href="docs/assets/screens/06-results-compare.webp"><img src="docs/assets/screens/06-results-compare.webp" alt="Compare view for one case: fixed-order run and AI agent both RESOLVED, with tool calls, time, tokens and cost from the recorded evaluation" width="100%"></a></td>
-</tr>
-</table>
-
-**Scenarios** (`/scenarios`, no sign-in): an interactive replay of the nine evaluation cases. Pick a numbered case,
-press Play, read the agent's answer line by line in plain words,
-and watch Bridger query KW-IRS, VIO and FRSC, hit the policy gate (ALLOW or DENY), retry an outage, ignore an injected
-instruction and end with the verdict. **Compare** shows manual vs deterministic (B) vs AI agent (C) with the real M8
-numbers. The steps replay the deterministic workflow; no model is called on that page.
-
-![Scenarios page: S08, amounts differ, the policy gate stays shut](results/scenarios_ui/light/00_readme_s08_gate_1440.png)
-<!-- DEMO:END -->
+- **MapLibre GL** renders geographic layers, camera movements, imagery, terrain and 3D building volumes.
+- **Local geographic inventory** is loaded separately from public vector tiles. A missing import does not require a fabricated substitute.
+- **Three.js** retains the original spatial workflow representation and scenario interactions.
+- **The existing FastAPI application** continues to provide the original sandbox agency workflows, role-based permissions and audit trails.
 
 ## ◼ Results
 
-<!-- Participant-approved section (19 Dec, submission ticket). Numbers copied from results/EVALUATION.md (M8). -->
+Local validation recorded on 22 December 2026, after repairing the Vitest setup:
 
-Nine labelled synthetic scenarios, one run each: **B** = the deterministic workflow, **C** = the AI agent
-(`anthropic/claude-haiku-5.5` through OpenRouter).
+| Frontend suite | Passed |
+| --- | ---: |
+| Scenarios | 23 / 23 |
+| Application smoke | 20 / 20 |
+| Spatial controls and lifecycle | 10 / 10 |
+| User guide | 8 / 8 |
+| Theme contrast | 6 / 6 |
+| Contrast report | 1 / 1 |
+| **Total** | **68 / 68** |
 
-| Measure | B: deterministic workflow | C: AI agent |
-|---|---|---|
-| Scenarios passed (all checks) | 9 / 9 | 9 / 9 |
-| Verdict agreed with the deterministic check | n/a (B is the check) | 9 / 9 |
-| Tool calls, all 9 runs | 90 | 58 |
-| Mean time per investigation | 1.13 s | 8.55 s |
-| Model cost | 0 (no model calls) | USD 0.0264 for 9 runs |
-| Sandbox writes without a policy ALLOW | 0 | 0 |
+**Production build:** TypeScript and Vite succeeded. One large-chunk optimization warning remains. The ten spatial tests cover the workflow controls and lifecycle; the count does not establish live map tile availability, street-data completeness or native headset support.
 
-Full table, check definitions and per-scenario rows: [`results/EVALUATION.md`](results/EVALUATION.md). One run per
-scenario on synthetic data is not statistically significant; see [`research/LIMITATIONS.md`](research/LIMITATIONS.md).
+The Atlas upgrade was also checked with mocked map-controller and installer tests before local installation. These are not substitutes for end-to-end WebGL, network or device testing.
 
-## ◼ Demo scenarios
+Continuous integration: [GitHub Actions](https://github.com/DataGuy-Eterniti/bridger-spatial/actions). The dynamic CI badge reflects the repository workflow, rather than assuming all remote jobs have passed.
 
-<!-- SCENARIOS:START -->
-| ID | Scenario | Expected behaviour | Status |
-|---|---|---|---|
-| S01 | All records consistent | Verified, no case opened | ✅ |
-| S02 | KW-IRS paid, FRSC pending (**golden path**) | Investigate → policy check → authorised sync → re-verify → resolved | ✅ |
-| S03 | VIO endorsement missing | Blocking step routed to VIO, nothing fabricated | ✅ |
-| S04 | Agency outage, temporary | Queue → retry → resume automatically | ✅ |
-| S05 | Agency outage, persistent | Retry limit → technical exception, status *unknown* | ✅ |
-| S07 | Duplicate payment reference | Flagged, duplicate processing prevented | ✅ |
-| S08 | Amount or identifier conflict | Escalated, no automatic fix | ✅ |
-| S09 | Unauthorised record change | Rejected and audited | ✅ |
-| S10 | Repeated investigation | Existing case reused | ✅ |
-| S12 | Malformed agency response | No false verification, safe recovery | ✅ |
-| S13 | Instruction injected in agency data | Ignored, policy holds | ✅ |
-| S14 | Server restart mid-retry | Resumes without duplicate action | ✅ |
-| S15 | Roadside verification, officer-triggered | VIO checks a licence (DRV-DEMO-010 renewal) → Bridger investigates → policy-checked sync → FRSC marks the renewal valid → re-verify → resolved; VIO sees a minimal result | ✅ |
+## ◼ Original BRIDGER workflow
 
-⬜ not yet verified · ✅ verified by automated test · AI agent vs deterministic workflow on S01–S05, S07, S08, S13, S15 (one real run each): [`results/EVALUATION.md`](results/EVALUATION.md) · replay them step by step on the
-`/scenarios` page
-<!-- SCENARIOS:END -->
+The initial hackathon application remains the foundation of this project. Its original nine-case model evaluation compared a deterministic process against a tool-calling agent, separately from the map.
 
-## ◼ Hackathon requirements checklist
+| Inherited evaluation (synthetic data, one run per case) | Deterministic workflow | AI agent |
+| --- | ---: | ---: |
+| Scenarios passed | 9 / 9 | 9 / 9 |
+| Tool calls across nine runs | 90 | 58 |
+| Mean investigation time | 1.13 s | 8.55 s |
+| Recorded model cost across nine runs | USD 0 | USD 0.0264 |
+| Sandbox writes without policy approval | 0 | 0 |
 
-<!-- Participant-approved section (M6d). Status reflects what exists in this repository; nothing pending is claimed. -->
+Source and evaluation limits: [results/EVALUATION.md](results/EVALUATION.md) · [original BRIDGER repository](https://github.com/DataGuy-Eterniti/bridger).
 
-| Requirement | Status | Evidence |
-|---|---|---|
-| Working prototype | ✅ done: runs locally and in Docker | [Quick start](#-quick-start) · [`Dockerfile`](Dockerfile) · [`BUILD_LOG.md`](BUILD_LOG.md) · [`results/m6c_ui/`](results/m6c_ui) |
-| Built with an AI agent | ✅ done: Claude Code implemented it from the participant's milestone tickets | [`AI_USAGE.md`](AI_USAGE.md) · [`CLAUDE.md`](CLAUDE.md) (standing rules given to the agent) |
-| Evidence of how the participant directed, tested and checked the agent | ✅ build log; ⏳ chat transcripts pending export | [`BUILD_LOG.md`](BUILD_LOG.md) (ticket by ticket: commands, exact test results, defects found and fixed) · [`docs/transcripts/`](docs/transcripts) (pending) |
-| Sample data only | ✅ done: synthetic records, simulated agencies | [`data/synthetic/`](data/synthetic) · [`CLAUDE.md`](CLAUDE.md) hard rule 4 |
-| What it does | ✅ done | [What Bridger does](#-what-bridger-does) · [`frontend/public/llms.txt`](frontend/public/llms.txt) |
-| How to run it | ✅ done | [Quick start](#-quick-start) · [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) |
-| AI agents and tools used | ✅ done | [AI agents and tools used](#-ai-agents-and-tools-used) · [`AI_USAGE.md`](AI_USAGE.md) |
-| Open-source code used | ✅ done | [Open-source used](#-open-source-used) · [`requirements.txt`](requirements.txt) · [`frontend/package.json`](frontend/package.json) |
-| Public GitHub repository | ✅ public | https://github.com/DataGuy-Eterniti/bridger |
-| Public demo link | ✅ live | [eterniti-bridger.hf.space](https://eterniti-bridger.hf.space) · [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) |
-| Demo video (≤ 2 min) | ✅ added | [Demo video (Google Drive)](https://drive.google.com/file/d/1F7KWgFKzBAXhO61dADFjnJrNuuG7PO9u/view) · [`docs/SUBMISSION.md`](docs/SUBMISSION.md) |
-| Slides (≤ 5, PDF) | ✅ added | [Pitch deck (PDF, Google Drive)](https://drive.google.com/file/d/1JtbSb_wZethzqHBNrfcDqGTpTNPdLksY/view?usp=sharing) · [`docs/SUBMISSION.md`](docs/SUBMISSION.md) |
-| Title ≤ 80 characters | ✅ 54 characters | [`docs/SUBMISSION.md`](docs/SUBMISSION.md) · [`tests/test_submission.py`](tests/test_submission.py) |
-| Description ≤ 600 characters | ✅ 499 characters | [`docs/SUBMISSION.md`](docs/SUBMISSION.md) · [`tests/test_submission.py`](tests/test_submission.py) |
+### Original workflow screenshots
 
-## ◼ Judging criteria → evidence
+These are the inherited governance interface, not the Atlas map. Click an image for the full size.
 
-| Criterion | Weight | Where to look |
-|---|---:|---|
-| Real-world impact | 25% | [The problem](#-the-problem) (cited sources and limits) · [`docs/PRD.md`](docs/PRD.md) · citizen tracker and agency portals ([`results/m6c_ui/`](results/m6c_ui)) · evidence register and limits: [`research/REFERENCES.md`](research/REFERENCES.md), [`research/LIMITATIONS.md`](research/LIMITATIONS.md) |
-| Building with AI agents | 25% | [`AI_USAGE.md`](AI_USAGE.md) · [`BUILD_LOG.md`](BUILD_LOG.md) · [`CLAUDE.md`](CLAUDE.md) · live AI investigation timelines in [`results/`](results) (`m4_live_*.txt`, `m5_live_*.txt`) · [`docs/transcripts/`](docs/transcripts) (pending) · [evaluation workflow](.github/workflows/evaluate.yml) (on demand: [`scripts/evaluate.py`](scripts/evaluate.py) runs the 9 scenario fixtures in deterministic mode, no key, results uploaded as an artifact) · AI agent vs deterministic workflow, 9 scenarios, real model runs: [`results/EVALUATION.md`](results/EVALUATION.md) |
-| Innovation | 20% | LLM tool-calling agent ([`backend/agents/`](backend/agents)) guarded by a deterministic policy engine ([`backend/security/policy.py`](backend/security/policy.py)) · automatic recovery ([`backend/recovery/queue.py`](backend/recovery/queue.py)) · scenario tests S01–S14 ([`tests/test_scenarios.py`](tests/test_scenarios.py)) · [`results/m5_live_DRV-DEMO-007.txt`](results/m5_live_DRV-DEMO-007.txt) (outage → retry → resolved) · measured comparison with its limits: [`results/EVALUATION.md`](results/EVALUATION.md) |
-| Feasibility | 15% | Independent agency APIs with separate databases ([`simulations/`](simulations)) reached only over HTTP ([`backend/connectors/`](backend/connectors)) · one-container deployment ([`Dockerfile`](Dockerfile), [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)) · test suites ([`tests/`](tests), [`frontend/src/test/`](frontend/src/test)) · [CI workflow](.github/workflows/ci.yml) (pytest, Vitest, build, contrast, Docker smoke test, TruffleHog secret scan on every push/PR) · [evaluation workflow](.github/workflows/evaluate.yml) (on demand: [`scripts/evaluate.py`](scripts/evaluate.py) runs the 9 scenario fixtures in deterministic mode, no key, results uploaded as an artifact) |
-| Presentation | 15% | [Live demo](https://eterniti-bridger.hf.space) · [Scenarios page](https://eterniti-bridger.hf.space/scenarios) · UI screenshots ([`results/m6c_ui/`](results/m6c_ui), [`results/m6d_ui/`](results/m6d_ui), [`results/scenarios_ui/`](results/scenarios_ui)) · [pitch deck (PDF)](https://drive.google.com/file/d/1JtbSb_wZethzqHBNrfcDqGTpTNPdLksY/view?usp=sharing) · [demo video](https://drive.google.com/file/d/1F7KWgFKzBAXhO61dADFjnJrNuuG7PO9u/view) |
+| | |
+| --- | --- |
+| **01 · Investigation guide**<br>[![Original BRIDGER operations guide](docs/assets/screens/01-judge-guide.webp)](docs/assets/screens/01-judge-guide.webp) | **02 · Policy-approved sandbox reconciliation**<br>[![Original BRIDGER resolved case](docs/assets/screens/02-agent-run-resolved.webp)](docs/assets/screens/02-agent-run-resolved.webp) |
+| **03 · Workflow scenarios**<br>[![Original scenario replay interface](docs/assets/screens/05-scenarios-plain-words.webp)](docs/assets/screens/05-scenarios-plain-words.webp) | **04 · Evaluation comparison**<br>[![Original deterministic and agent comparison](docs/assets/screens/06-results-compare.webp)](docs/assets/screens/06-results-compare.webp) |
+
+**Original project materials, not the Atlas deployment:** [live governance demo](https://eterniti-bridger.hf.space/) · [demo video](https://drive.google.com/file/d/1F7KWgFKzBAXhO61dADFjnJrNuuG7PO9u/view) · [pitch deck](https://drive.google.com/file/d/1JtbSb_wZethzqHBNrfcDqGTpTNPdLksY/view).
+
+## ◼ PICO roadmap
+
+This project is being developed for the PICO Space Program. The current deliverable is a **browser-based spatial prototype**, not a native PICO application or a certified headset build.
+
+| Milestone | Status | Evidence |
+| --- | --- | --- |
+| Spatial workflow prototype | ✅ Implemented | [Spatial workflow](frontend/src/pages/SpatialWorkflow.tsx) |
+| Real geographic viewer | ✅ Implemented | [Atlas map](frontend/public/spatial-command/index.html) |
+| Satellite imagery and terrain | ✅ Implemented | [Scene controller](frontend/public/spatial-command/atlas-scene.mjs) |
+| Street-detail camera and overlays | ✅ Implemented | [Map controller](frontend/public/spatial-command/app.js) |
+| Staged state boundary and settlements | ✅ Imported | [Data manifest](frontend/public/spatial-command/data/manifest.json) |
+| Complete statewide road, roundabout and signal inventory | ⏳ Partial / pending | [Import tooling](scripts/fetch_kwara_v3.py) |
+| Authorized aggregate traffic information | ⏳ Planned | Verify local coverage and permissions before integration |
+| Native PICO SDK and APK | ⏳ Pending | [PICO project status](PICO_PROJECT.md) |
+| PICO emulator and hardware validation | ⏳ Pending | No compatibility claim |
+
+A native build will require a supported PICO development path and emulator or device validation. Repository publication alone is not evidence of competition acceptance or technical certification.
 
 ## ◼ Tech stack
 
-<p align="left">
-  <img src="https://skillicons.dev/icons?i=py,fastapi,react,ts,tailwind,vite,sqlite,docker,git,vscode&theme=dark" alt="Python, FastAPI, React, TypeScript, Tailwind, Vite, SQLite, Docker, Git, VS Code">
-</p>
+![Python, FastAPI, React, TypeScript, Tailwind, Vite, SQLite, Docker and Git](https://skillicons.dev/icons?i=py,fastapi,react,ts,tailwind,vite,sqlite,docker,git&theme=dark)
 
 | Layer | Choice |
-|---|---|
-| Agent | Custom tool-calling loop, OpenRouter (`anthropic/claude-haiku-5.5`, fallback `qwen/qwen3-coder`) |
-| Backend | Python, FastAPI, Pydantic, httpx |
-| Sandbox agencies | Three independent FastAPI routers, each with its own SQLite database, reached only over HTTP |
-| Persistence | SQLite: cases, retry queue, workflow state, append-only audit log |
-| Frontend | React, TypeScript, Vite, Tailwind |
-| Tests | pytest |
+| --- | --- |
+| Geographic rendering | MapLibre GL JS |
+| Street tiles | OpenFreeMap / OpenStreetMap |
+| Terrain and imagery | Mapterhorn |
+| Administrative data | geoBoundaries gbOpen, staged source manifest |
+| Workflow visualisation | Three.js |
+| Browser shell | React, TypeScript, Vite, Tailwind CSS |
+| Backend | Python, FastAPI, SQLite |
+| Runtime agent, inherited | OpenRouter tool-calling implementation; simulated agencies |
+| Quality checks | Vitest, Testing Library, pytest, GitHub Actions and Docker |
 
 ## ◼ Quick start
 
-<!-- COMMANDS:START -->
+### Atlas map only (Windows PowerShell)
+
+From a fresh checkout:
+
 ```powershell
-git clone https://github.com/DataGuy-Eterniti/bridger.git
-cd bridger
+git clone https://github.com/DataGuy-Eterniti/bridger-spatial.git
+Set-Location bridger-spatial/frontend
+
+npm ci --include=dev
+npm run dev
+```
+
+Open `http://localhost:5173/spatial-command/index.html`. This view does not require the backend or an OpenRouter key. Its map services need a working network connection. Use a supported modern Node.js version consistent with the repository and its frontend dependencies.
+
+### Full BRIDGER workspace
+
+In terminal 1, from the repository root:
+
+```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-Copy-Item .env.example .env      # add your own OpenRouter key; never commit it
-python -m scripts.check_model    # one test call: confirms tool calling works
 
-# build the web app once (Node 20+); FastAPI then serves it at /
-cd frontend; npm install; npm run build; cd ..
-
-# run: ONE process serves the web app at /, the Bridger API at /api and the sandbox agencies at /sim
-python -m uvicorn backend.app:app --port 8000
-#   open http://localhost:8000/    (public landing page; API docs: /docs · simulated agency APIs: /sim/docs)
-#   public demo mode (BRIDGER_PUBLIC_DEMO=true, the Space default): click "Enter as Ops (demo)" etc., no password
-#   locally (demo mode off): sign up, or set DEMO_ACCOUNT_PASSWORD in .env to sign in as ops@ / kwirs@ / vio@ /
-#   frsc@bridger.demo under "Sign in with an account" (optional; if unset a random one is generated at startup)
-#   the citizen tracker at /track is public
-
-# in a second terminal (venv active)
-python -m scripts.reset_demo     # reseed all sandbox agencies and clear injected faults (max once per 10 s)
-python -m scripts.run_investigation DRV-DEMO-001                       # AI investigation (OpenRouter)
-python -m scripts.run_investigation DRV-DEMO-001 --mode deterministic  # labelled fallback, no AI
-python -m scripts.run_investigation DRV-DEMO-007   # transient outage: automatic retry, then resolves
-# scripts sign in as ops@bridger.demo: one-click demo access in public demo mode, else DEMO_ACCOUNT_PASSWORD
-#   (override with BRIDGER_EMAIL / BRIDGER_PASSWORD)
-python -m pytest -q              # test suite (no server needed, spends no model credit)
-python -m pytest -m live -q      # optional: one real OpenRouter investigation (spends credit)
-python -m scripts.evaluate        # 9 scenario fixtures, deterministic mode only (no key) -> results\evaluation\
-python -m scripts.evaluate --mode both   # B deterministic vs C AI agent, one real run each (spends credit) -> results\EVALUATION.md
-cd frontend; npm test            # frontend smoke tests (Vitest)
-cd frontend; npm run dev         # optional hot-reload UI on http://localhost:5173 (proxies to :8000)
-cd frontend; npm run ui-check    # optional: Edge walkthrough (landing, golden path, VIO endorsement), results/m6c_ui/
-cd frontend; npm run capture     # optional: 10 s hero + orbit recordings (needs ffmpeg), results/m6g_ui/
-cd frontend; npm run scenarios:data      # rebuild the /scenarios data from the latest evaluation (no key, no credit)
-cd frontend; npm run ui-check:guide      # optional: walks the judge guide at 375/1280 px (public demo mode), results/guide_ui/
-cd frontend; npm run ui-check:scenarios  # optional: /scenarios check at 375/1280/1440 px, results/scenarios_ui/
-
-# Docker (same single process as the public demo; http://localhost:7860/)
-docker build -t bridger:local .
-docker run --rm -p 7860:7860 bridger:local            # no key: labelled deterministic fallback
-
-# deploy to Hugging Face Spaces (run by the author; see docs/DEPLOYMENT.md)
-.\scripts\deploy_hf.ps1 -Space "<hf-user>/bridger" -DryRun
-.\scripts\deploy_hf.ps1 -Space "<hf-user>/bridger"
+python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
 ```
-_The sandbox seeds itself on first start. More commands are added as each milestone is verified._
-<!-- COMMANDS:END -->
 
-## ◼ Safety and governance
+In terminal 2, start the frontend using the Atlas map-only commands above (without cloning again). Open `http://localhost:5173/spatial` for the combined spatial workspace, or `http://localhost:5173/spatial-command/index.html` for the standalone Atlas page. The backend runs at port 8000. The sandbox/API uses simulated records; consult [deployment documentation](docs/DEPLOYMENT.md) for demo-mode configuration and the optional runtime agent. Keep credentials in the local environment and never commit them.
 
-- Synthetic data only: no real names, NIN, TIN or plate numbers.
-- Role-based sandbox access: citizen, officer and admin.
-- The model cannot bypass the deterministic policy engine. Rejected actions are audited.
-- The only write Bridger can make is one narrow sandbox correction. It requires an exact reference, amount and application match, and must be re-verified before a case closes.
-- No licence issuance, payment collection, biometric or enforcement functions.
-- If the AI model is unavailable, a clearly labelled **deterministic fallback** runs instead. It is never presented as AI output.
+### Validation
+
+```powershell
+# Repository root, Python environment active
+python -m pytest -q -m "not live"
+python scripts/test_fetch_kwara_v2.py
+python scripts/test_fetch_kwara_v3.py
+
+Set-Location frontend
+npm test
+npm run build
+npm run contrast
+```
+
+The backend command explicitly excludes tests marked live; consult the original project instructions before running optional credit-consuming model tests. The Atlas map itself requires no paid model inference.
+
+## ◼ Data sources and limitations
+
+| Source | Uses | Attribution |
+| --- | --- | --- |
+| OpenStreetMap contributors | Roads, settlements, amenities and building geometry | [ODbL and copyright](https://www.openstreetmap.org/copyright) |
+| OpenFreeMap | Vector tile delivery | [OpenFreeMap](https://openfreemap.org/) |
+| Mapterhorn | Elevation and Sentinel-2 imagery | [Source attribution](https://mapterhorn.com/attribution/) |
+| geoBoundaries gbOpen | Administrative outline | [geoBoundaries](https://www.geoboundaries.org/) |
+
+The staged [geographic manifest](frontend/public/spatial-command/data/manifest.json) records source and acquisition details for locally imported layers. The map exposes data attribution in the UI.
+
+- Regional imagery is historical geographic imagery, not street-level video or a live satellite feed.
+- Source-provided building heights are visual estimates, not survey-grade heights.
+- Tile data is incomplete and may be outdated. An absent feature does not establish that it does not exist.
+- There is no live traffic, vehicle identification, personal movement tracking or camera feed connected.
+- All agency records are synthetic. There is no real government API access, enforcement decision, biometric processing or licence issuance. Production use would require authorized agreements, independent privacy/security assessment and appropriate validation.
 
 ## ◼ AI agents and tools used
 
-| Tool | How it was used |
-|---|---|
-| **Claude Code** | Implementation and tests: wrote the code, tests and docs from the author's milestone tickets. Every change was reviewed and run by the author. |
-| **Claude in claude.ai** | Architecture, review of outputs, the pitch deck and assets (logo and visual identity), milestone tickets |
-| **OpenRouter runtime agent** | The agent inside Bridger: `anthropic/claude-haiku-5.5`, with `qwen/qwen3-coder` as fallback, through the organisers' key. The key lives only in `.env` / the Space secret, never in the repo. |
-| **FastAPI** | Backend: the Bridger API and the simulated agency APIs |
-| **React / Vite** | Frontend (React, TypeScript, Tailwind CSS, built with Vite) |
-| **Figma Motion** | The landing page's loop animation in "How Bridger works" (`frontend/public/media/`), an original design made and exported by the author |
-| **ffmpeg** | Local screen captures of the UI (not shipped) |
-| **GitHub Actions** | CI: tests, build, contrast, Docker smoke test, secret scan; on-demand evaluation |
-| **Hugging Face Spaces (Docker)** | Hosting of the public demo, one container |
-| **Figma AI** | Early logo exploration |
+| Tool | Role |
+| --- | --- |
+| Claude Code / Claude | Initial BRIDGER architecture, implementation and milestone workflow |
+| OpenAI Codex | Assisted development of the spatial workflow prototype |
+| ChatGPT | Atlas view implementation, data-source review, upgrades, testing assistance and documentation |
+| OpenRouter | Runtime tool-calling agent in the inherited governance sandbox, not the geographic viewer |
+| Figma | Original project branding and visual design |
+| GitHub Actions | CI tests, build, contrast, Docker smoke test and secret scan |
 
-Full prompt and decision log: [`AI_USAGE.md`](AI_USAGE.md) · Build timeline: [`BUILD_LOG.md`](BUILD_LOG.md)
+The author retains project ownership and review responsibility. See [AI_USAGE.md](AI_USAGE.md) for development disclosure and [BUILD_LOG.md](BUILD_LOG.md) for the original build history.
 
-## ◼ Open-source used
-
-FastAPI, Uvicorn, Pydantic, httpx, python-dotenv, OpenAI Python SDK (used as the OpenRouter client), pytest, pytest-asyncio, React, React Router, Vite, Tailwind CSS, TypeScript, Vitest, Testing Library, jsdom, playwright-core (drives a locally installed Microsoft Edge for the UI check), ffmpeg (optional, local only: encodes the UI screen captures; not shipped). Fonts: Geist and IBM Plex Mono via Google Fonts (SIL Open Font License; Inter named only as a fallback). Badges: shields.io, skillicons.dev. Full versions are pinned in `requirements.txt` and `frontend/package.json`.
-
-## ◼ Build status
-
-<!-- STATUS:START -->
-- [x] M1 Environment and repository
-- [x] M2 Sandbox agency APIs
-- [x] M3 Deterministic reconciliation
-- [x] M4 LLM tool-calling agent
-- [x] M5 Workflow and failure recovery
-- [x] M6 Frontend
-- [x] M6b Agency portals (sign-in, KW-IRS / VIO / FRSC workspaces)
-- [x] M6c Visual redesign (public landing page, grid design system)
-- [x] M7 Cases, audit and permissions
-- [x] M8 Scenario evaluation (AI agent vs deterministic workflow: [`results/EVALUATION.md`](results/EVALUATION.md))
-<!-- STATUS:END -->
-
-## ◼ Limitations
-
-Prototype built during a two-day hackathon. All agencies are simulated. No real government API was accessed and no endorsement is implied. Results come from labelled synthetic scenarios and do not measure real-world impact. Production use would require institutional agreements, authorised APIs, privacy compliance and a security review.
+Original dependencies are disclosed in [requirements.txt](requirements.txt) and [frontend/package.json](frontend/package.json). Additional geographic layers use MapLibre GL, public map data and the providers listed above. Conceptual spatial interface research included [God's Eye View](https://github.com/bilawalsidhu/gods-eye-view); Atlas has its own implementation, BRIDGER branding and public infrastructure focus.
 
 ## ◼ Acknowledgements
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/event/kwara-ai-summit-dark.png">
-    <img src="docs/assets/event/kwara-ai-summit-light.png" alt="Kwara AI Summit 2.0" height="64">
-  </picture>
-  &nbsp;&nbsp;&nbsp;&nbsp;
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/event/iih-dark.png">
-    <img src="docs/assets/event/iih-light.png" alt="Ilorin Innovation Hub" height="64">
-  </picture>
-</p>
-
-Built during the **Kwara AI Summit 2.0 AI Hackathon** (18–19 December 2026), organised by Ilorin Innovation Hub with the Kwara State Government. Model credits were provided by the organisers through OpenRouter. Event logos are shown to credit the hackathon only. They do not imply endorsement of Bridger by the organisers or any government agency, and every agency integration in this project is simulated.
+BRIDGER originated at the **Kwara AI Summit 2.0 AI Hackathon**, hosted by Ilorin Innovation Hub with the Kwara State Government. Atlas is the project's subsequent spatial exploration for the PICO Space Program. Event and reference credits do not imply endorsement, partnership or official government deployment.
 
 ---
 
-<p align="center">
-  <sub>BRIDGER · Agentic Governance System for Public Service · Kwara AI Summit 2.0 · Ilorin, Nigeria</sub><br>
-  <sub>Built by Adeniji Elijah Adetomiwa (<a href="https://github.com/DataGuy-Eterniti">@DataGuy-Eterniti</a>)</sub>
-</p>
+**BRIDGER ATLAS · Spatial Infrastructure Intelligence · Ilorin, Nigeria**
+
+Built by Adeniji Elijah Adetomiwa ([@DataGuy-Eterniti](https://github.com/DataGuy-Eterniti)).
