@@ -2,6 +2,14 @@
 
 **Spatial infrastructure intelligence for Kwara State, Nigeria.** BRIDGER Atlas brings public geographic data, a regional aerial view, street-level map geometry and governance workflow replay into one interactive browser-based spatial workspace.
 
+**Original BRIDGER governance project — inherited foundation:**
+
+<p align="center">Agentic Governance System for Public Service: an AI agent that investigates KW-IRS, VIO and FRSC record mismatches, fixes routine cases behind a policy gate and routes the rest.</p>
+
+**Live demo:** [Original BRIDGER](https://eterniti-bridger.hf.space/) · [Scenarios](https://eterniti-bridger.hf.space/scenarios)
+
+<!-- VIDEO --><a href="https://drive.google.com/file/d/1F7KWgFKzBAXhO61dADFjnJrNuuG7PO9u/view">Google Drive</a><!-- /VIDEO --> · <!-- DECK --><a href="https://drive.google.com/file/d/1JtbSb_wZethzqHBNrfcDqGTpTNPdLksY/view?usp=sharing">Google Drive</a><!-- /DECK -->
+
 **Current build:** v3.1 · **Pilot area:** Ilorin, Tanke and the University of Ilorin · **Program:** [PICO Space Program](https://picospaceprogram.com/) · **Development status:** [PICO_PROJECT.md](PICO_PROJECT.md)
 
 ![PICO Space Program](https://img.shields.io/badge/PICO_Space_Program-Builder_Project-D4F53C?style=for-the-badge&labelColor=081919)
@@ -50,7 +58,7 @@ The original BRIDGER research is retained in [research/REFERENCES.md](research/R
 
 ## ◼ Try it
 
-**Atlas runs locally.** Open the [Quick start](#-quick-start) below, then visit `http://localhost:5173/spatial-command/index.html` (or `http://localhost:5173/spatial` for the combined map and workflow experience).
+**Atlas runs locally.** Open the [Quick start](#-quick-start) below, then visit `localhost:5173/spatial-command/index.html` (or `localhost:5173/spatial` for the combined map and workflow experience).
 
 ### Explore Kwara in 30 seconds
 
@@ -132,6 +140,10 @@ Continuous integration: [GitHub Actions](https://github.com/DataGuy-Eterniti/bri
 
 ## ◼ Original BRIDGER workflow
 
+
+
+
+
 The initial hackathon application remains the foundation of this project. Its original nine-case model evaluation compared a deterministic process against a tool-calling agent, separately from the map.
 
 | Inherited evaluation (synthetic data, one run per case) | Deterministic workflow | AI agent |
@@ -153,7 +165,7 @@ These are the inherited governance interface, not the Atlas map. Click an image 
 | **01 · Investigation guide**<br>[![Original BRIDGER operations guide](docs/assets/screens/01-judge-guide.webp)](docs/assets/screens/01-judge-guide.webp) | **02 · Policy-approved sandbox reconciliation**<br>[![Original BRIDGER resolved case](docs/assets/screens/02-agent-run-resolved.webp)](docs/assets/screens/02-agent-run-resolved.webp) |
 | **03 · Workflow scenarios**<br>[![Original scenario replay interface](docs/assets/screens/05-scenarios-plain-words.webp)](docs/assets/screens/05-scenarios-plain-words.webp) | **04 · Evaluation comparison**<br>[![Original deterministic and agent comparison](docs/assets/screens/06-results-compare.webp)](docs/assets/screens/06-results-compare.webp) |
 
-**Original project materials, not the Atlas deployment:** [live governance demo](https://eterniti-bridger.hf.space/) · [demo video](https://drive.google.com/file/d/1F7KWgFKzBAXhO61dADFjnJrNuuG7PO9u/view) · [pitch deck](https://drive.google.com/file/d/1JtbSb_wZethzqHBNrfcDqGTpTNPdLksY/view).
+**Original project materials, not the Atlas deployment:** [live governance demo](https://eterniti-bridger.hf.space/) · [original scenarios](https://eterniti-bridger.hf.space/scenarios) · [demo video](https://drive.google.com/file/d/1F7KWgFKzBAXhO61dADFjnJrNuuG7PO9u/view) · [pitch deck](https://drive.google.com/file/d/1JtbSb_wZethzqHBNrfcDqGTpTNPdLksY/view).
 
 ## ◼ PICO roadmap
 
@@ -203,7 +215,7 @@ npm ci --include=dev
 npm run dev
 ```
 
-Open `http://localhost:5173/spatial-command/index.html`. This view does not require the backend or an OpenRouter key. Its map services need a working network connection. Use a supported modern Node.js version consistent with the repository and its frontend dependencies.
+Open `localhost:5173/spatial-command/index.html`. This view does not require the backend or an OpenRouter key. Its map services need a working network connection. Use a supported modern Node.js version consistent with the repository and its frontend dependencies.
 
 ### Full BRIDGER workspace
 
@@ -217,7 +229,7 @@ pip install -r requirements.txt
 python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
 ```
 
-In terminal 2, start the frontend using the Atlas map-only commands above (without cloning again). Open `http://localhost:5173/spatial` for the combined spatial workspace, or `http://localhost:5173/spatial-command/index.html` for the standalone Atlas page. The backend runs at port 8000. The sandbox/API uses simulated records; consult [deployment documentation](docs/DEPLOYMENT.md) for demo-mode configuration and the optional runtime agent. Keep credentials in the local environment and never commit them.
+In terminal 2, start the frontend using the Atlas map-only commands above (without cloning again). Open `localhost:5173/spatial` for the combined spatial workspace, or `localhost:5173/spatial-command/index.html` for the standalone Atlas page. The backend runs at port 8000. The sandbox/API uses simulated records; consult [deployment documentation](docs/DEPLOYMENT.md) for demo-mode configuration and the optional runtime agent. Keep credentials in the local environment and never commit them.
 
 ### Validation
 
