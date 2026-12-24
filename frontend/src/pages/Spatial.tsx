@@ -1,9 +1,11 @@
 import { lazy, Suspense, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 
 const SpatialWorkflow = lazy(() => import("./SpatialWorkflow"));
 
 export default function Spatial() {
-  const [view, setView] = useState<"map" | "workflow">("map");
+  const [params] = useSearchParams(); // the Atlas map links here with ?view=workflow
+  const [view, setView] = useState<"map" | "workflow">(params.get("view") === "workflow" ? "workflow" : "map");
   return (
     <section aria-label="BRIDGER Spatial" style={{ width: "100%", minHeight: "80vh" }}>
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, padding: "8px 12px", background: "#0c1d26", color: "#e5f5f5" }}>
