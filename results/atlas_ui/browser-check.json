@@ -1,0 +1,103 @@
+{
+  "checkedAt": "2026-12-24T10:39:15.447Z",
+  "browser": "159.0.4402.78",
+  "failed": [],
+  "results": [
+    {
+      "name": "laptop 1280",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "passed": [
+        "layout ",
+        "satellite style active",
+        "layer toggle hides the boundary",
+        "ilorin preset renders streets",
+        "blocks preset renders streets",
+        "tanke preset renders streets",
+        "unilorin preset renders streets",
+        "workflow labelled simulated",
+        "workflow link opens the replay",
+        "no page errors "
+      ]
+    },
+    {
+      "name": "desktop 1440",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "passed": [
+        "statewide settlement count",
+        "opens on the 3D city over imagery",
+        "road, footprint and density charts drawn",
+        "terrain profile drawn from the elevation tile",
+        "chart marks show a tooltip",
+        "no card is clipped ",
+        "missing data reads Unavailable",
+        "boundary and terrain rendered",
+        "unique ids and named controls {\"twice\":[],\"unnamed\":[]}",
+        "keyboard search selects a settlement",
+        "search result flies the camera",
+        "keyboard navigation opens Road network",
+        "street fragments counted (25 roads, 450 buildings)",
+        "named roads listed",
+        "road class filter changes map and count",
+        "a building is clear to click",
+        "click selects one building outline",
+        "height labelled as provider value",
+        "layout with both panels ",
+        "amenity list matches its count",
+        "saved location restores camera and style",
+        "map-only hides the workspace",
+        "Escape leaves map-only",
+        "no page errors "
+      ]
+    },
+    {
+      "name": "phone 375",
+      "viewport": {
+        "width": 375,
+        "height": 780
+      },
+      "passed": [
+        "layout ",
+        "layout with a panel ",
+        "search opens the inspector",
+        "layout with the inspector ",
+        "no page errors "
+      ]
+    },
+    {
+      "name": "tiles blocked",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "passed": [
+        "map failure explained",
+        "imported inventory still loads",
+        "view counts read Unavailable without tiles",
+        "settlement search still works",
+        "inspector still works",
+        "camera actions disabled without a map",
+        "no page errors "
+      ]
+    },
+    {
+      "name": "tablet 820",
+      "viewport": {
+        "width": 820,
+        "height": 1100
+      },
+      "passed": [
+        "layout ",
+        "layout with a panel ",
+        "search opens the inspector",
+        "layout with the inspector ",
+        "no page errors "
+      ]
+    }
+  ]
+}
