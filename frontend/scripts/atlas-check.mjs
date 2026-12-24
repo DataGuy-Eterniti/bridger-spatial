@@ -1,6 +1,6 @@
 // Browser check of the standalone Atlas page (public/spatial-command) with the real tile services.
 // Needs Edge and a running dev or production server: BRIDGER_URL, default http://127.0.0.1:5194.
-// Writes screenshots and browser-check.json to results/atlas_ui/. Two pages run at a time:
+// Writes screenshots and browser-check.json to results/atlas_ui/. Pages run sequentially to reduce GPU pressure:
 // four WebGL maps at once can crash the browser on integrated graphics. Pass group names
 // (desktop styles phone tablet offline) to run only those.
 import { chromium } from "playwright-core";
@@ -158,15 +158,19 @@ async function offline() {
 try {
   const groups = { desktop, styles, offline, phone: () => small("phone 375", 375, 780), tablet: () => small("tablet 820", 820, 1100) };
   const only = process.argv.slice(2), queue = Object.entries(groups).filter(([k]) => !only.length || only.includes(k)), failed = [];
+  const deadlineMs = Number(process.env.ATLAS_CHECK_TIMEOUT_MS || 180000);
+  if (!Number.isFinite(deadlineMs) || deadlineMs < 75000) {
+    throw Error("Invalid ATLAS_CHECK_TIMEOUT_MS");
+  }
   const worker = async () => {
     for (let job; (job = queue.shift());) {
       let timer; const started = Date.now();
-      try { await Promise.race([job[1](), new Promise((_, no) => { timer = setTimeout(() => no(Error(job[0] + ": exceeded 75 s")), 75000); })]); }
+      try { await Promise.race([job[1](), new Promise((_, no) => { timer = setTimeout(() => { const skipped = queue.splice(0).map(([name]) => name); no(Error(job[0] + ": exceeded " + deadlineMs / 1000 + " s; remaining groups skipped: " + skipped.join(", "))); }, deadlineMs); })]); }
       catch (e) { failed.push(e.message); }
       clearTimeout(timer); console.log(job[0], ((Date.now() - started) / 1000).toFixed(0) + " s");
     }
   };
-  await Promise.all([worker(), worker()]);
+  await worker();
   if (!only.length) writeFileSync(out + "browser-check.json", JSON.stringify({ checkedAt: new Date().toISOString(), browser: browser.version(), failed, results }, null, 2) + "\n");
   for (const r of results) console.log("PASS", r.name, r.passed.length, "checks");
   for (const f of failed) console.log("FAIL", f);

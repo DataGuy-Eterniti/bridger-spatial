@@ -1,30 +1,8 @@
 {
-  "checkedAt": "2026-12-24T11:18:34.169Z",
+  "checkedAt": "2026-12-24T12:51:04.974Z",
   "browser": "159.0.4402.78",
   "failed": [],
   "results": [
-    {
-      "name": "laptop 1280",
-      "viewport": {
-        "width": 1280,
-        "height": 720
-      },
-      "passed": [
-        "layout ",
-        "no building detail is fetched before zooming in",
-        "satellite style active",
-        "layer toggle hides the boundary",
-        "ilorin preset renders streets",
-        "blocks preset renders streets",
-        "tanke preset renders streets",
-        "unilorin preset renders streets",
-        "UNILORIN detail replaces the default volumes",
-        "outside the pilots the basic volumes return",
-        "workflow labelled simulated",
-        "workflow link opens the replay",
-        "no page errors "
-      ]
-    },
     {
       "name": "desktop 1440",
       "viewport": {
@@ -62,16 +40,24 @@
       ]
     },
     {
-      "name": "phone 375",
+      "name": "laptop 1280",
       "viewport": {
-        "width": 375,
-        "height": 780
+        "width": 1280,
+        "height": 720
       },
       "passed": [
         "layout ",
-        "layout with a panel ",
-        "search opens the inspector",
-        "layout with the inspector ",
+        "no building detail is fetched before zooming in",
+        "satellite style active",
+        "layer toggle hides the boundary",
+        "ilorin preset renders streets",
+        "blocks preset renders streets",
+        "tanke preset renders streets",
+        "unilorin preset renders streets",
+        "UNILORIN detail replaces the default volumes",
+        "outside the pilots the basic volumes return",
+        "workflow labelled simulated",
+        "workflow link opens the replay",
         "no page errors "
       ]
     },
@@ -88,6 +74,20 @@
         "settlement search still works",
         "inspector still works",
         "camera actions disabled without a map",
+        "no page errors "
+      ]
+    },
+    {
+      "name": "phone 375",
+      "viewport": {
+        "width": 375,
+        "height": 780
+      },
+      "passed": [
+        "layout ",
+        "layout with a panel ",
+        "search opens the inspector",
+        "layout with the inspector ",
         "no page errors "
       ]
     },
