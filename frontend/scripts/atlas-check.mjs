@@ -94,9 +94,15 @@ async function desktop() {
   const stage = await page.locator("#map").boundingBox();
   await page.mouse.click(stage.x + at[0], stage.y + at[1]); await t.settle();
   check(await t.text("#feature-name") === "Mapped building" && await page.evaluate(() => A.selected.geometry.type) === "Polygon", "click selects one building outline");
-  check(/provider/.test(await t.text("#feature-detail")), "height labelled as provider value");
+  const facts = await t.text("#feature-detail");
+  check(/satellite estimate|Unavailable/.test(facts) && /Roof\s+Not recorded/.test(facts), "height names its source and a missing roof is stated");
   const both = await layout(page); check(!both.length, "layout with both panels " + both.join(", "));
   await t.shot("03-building-inspector");
+  await page.click("#focus-building"); await t.settle();
+  check(await page.evaluate(() => A.focus && A.map.getZoom() > 17 && A.orbitTimer === null), "focus frames the building and respects reduced motion");
+  await page.locator(".preview-canvas").focus(); const turn = await page.getAttribute(".preview-canvas", "aria-valuenow"); await page.keyboard.press("ArrowRight");
+  check(await page.getAttribute(".preview-canvas", "aria-valuenow") !== turn, "preview turns from the keyboard");
+  await t.shot("11-building-focus"); await page.keyboard.press("Escape"); check(await page.evaluate(() => !A.focus), "Escape leaves focus"); await page.click("#market"); await t.settle();
   await page.click("#close-right"); await page.click('[data-section="amenities"]');
   const pois = await count("#street-poi-count"); check(pois > 0 && await page.locator("#amenity-list .row").count() === pois, "amenity list matches its count");
   await t.shot("04-public-infrastructure");
@@ -114,12 +120,16 @@ async function desktop() {
 async function styles() {
   const t = await open("laptop 1280", { width: 1280, height: 720 }), { page, check } = t;
   await t.settle(); const bad = await layout(page); check(!bad.length, "layout " + bad.join(", "));
+  check(await page.evaluate(() => !performance.getEntriesByType("resource").some(r => /buildings-(ago|uni)/.test(r.name))), "no building detail is fetched before zooming in");
   await page.click("#reset"); await page.click('[data-mode="imagery"]'); await t.settle();
   check(await page.evaluate(() => A.scene.mode === "imagery" && A.map.queryRenderedFeatures !== undefined && !A.view.failed.size), "satellite style active");
   await page.click('[data-section="layers"]'); await t.shot("07-satellite-layers");
   await page.click('[data-mode="network"]'); await page.locator("#layer-controls").getByLabel("Kwara boundary").uncheck({ force: true }); await t.settle();
   check(await page.evaluate(() => !A.map.queryRenderedFeatures({ layers: ["kwara-border"] }).length), "layer toggle hides the boundary");
   for (const id of ["ilorin", "blocks", "tanke", "unilorin"]) { await page.click("#" + id); await t.settle(); check(await page.evaluate(() => A.map.queryRenderedFeatures({ layers: ["atlas-street-roads"] }).length > 0), id + " preset renders streets"); }
+  await page.waitForFunction(() => A.detail.active === "unilorin" && A.map.queryRenderedFeatures({ layers: ["atlas-detail-volume"] }).length > 0, null, { timeout: 15000 }); check(true, "UNILORIN detail replaces the default volumes");
+  await page.click('[data-section="buildings"]'); await page.check("#height-basis"); await t.settle(); await t.shot("12-height-sources"); await page.uncheck("#height-basis");
+  await page.click("#tanke"); await t.settle(); check(await page.evaluate(() => A.detail.active === null && A.map.getPaintProperty("atlas-building-volume", "fill-extrusion-height") !== 0), "outside the pilots the basic volumes return");
   await page.click('[data-section="workflow"]'); check(/SIMULATED/.test(await t.text('[data-panel="workflow"]')), "workflow labelled simulated");
   await page.click('[data-panel="workflow"] a'); await page.getByText("SYNTHETIC REPLAY", { exact: true }).waitFor({ timeout: 15000 }); check(true, "workflow link opens the replay");
   await t.done();
