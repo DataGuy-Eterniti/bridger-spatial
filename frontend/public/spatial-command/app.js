@@ -1,9 +1,11 @@
 /* Original BRIDGER Atlas controller; scene modes independent of geographic inventory. */
 import {AtlasScene, MODE_NOTES, TERRAIN_SCALE} from "./atlas-scene.mjs";
+import {BASES, BuildingDetail, buildingFacts, focusZoom, heightOf} from "./atlas-detail.mjs";
+import {buildingPreview} from "./atlas-preview.mjs";
 import {columns, densityMap, donut, installTips, profile} from "./atlas-charts.mjs";
 import {
   STREET_MODES, densityCells, footprintBins, nearestSettlements, roadMix, stateStatistics, terrarium, tileAt,
-  AMENITY_GROUPS, BOOKMARK_LIMIT, DEFAULT_HEIGHT, ROAD_GROUPS, amenityGroupOf, areaOf, centerOf, emptyCollection, featureName, fold,
+  AMENITY_GROUPS, BOOKMARK_LIMIT, ROAD_GROUPS, amenityGroupOf, areaOf, centerOf, emptyCollection, featureName, fold,
   heightSummary, insideCollection, lengthOf, maskOutside, nearestSettlement, normalizeBase, partAt, polygonsOf, readBookmarks,
   roadGroupOf, searchFeatures, settlementClasses, typeOf, writeBookmarks,
 } from "./atlas-core.mjs";
@@ -21,7 +23,7 @@ const PLACE_CLASSES = [["city", "Cities"], ["town", "Towns"], ["village", "Villa
 const SECTIONS = { overview: "Overview", roads: "Road network", buildings: "Buildings", amenities: "Public infrastructure", layers: "Geographic layers", saved: "Saved locations", workflow: "Agency workflow" };
 const all = groups => new Set(groups.map(g => g.id));
 const state = { map:null, boundary:null, manifest:null, index:[], available:new Set(), invalid:new Set(), inventoryDone:false, ready:false, viewportIndex:[], amenities:[], scene:null, view:null, selected:null, orbitTimer:null, importedKeys:[], visibleEnabled:new Map(),
-  section:"overview", searchType:"all", roadGroups:all(ROAD_GROUPS), amenityGroups:all(AMENITY_GROUPS), places:new Set(PLACE_CLASSES.map(p => p[0])), variedHeights:false, bookmarks:[], tiles:"loading" };
+  section:"overview", searchType:"all", roadGroups:all(ROAD_GROUPS), amenityGroups:all(AMENITY_GROUPS), places:new Set(PLACE_CLASSES.map(p => p[0])), variedHeights:false, bookmarks:[], tiles:"loading", detail:null, focus:null, illustrative:false };
 
 /** Small DOM builder. Text always goes through textContent, never innerHTML. */
 function el(tag, props = {}, ...children) {
@@ -132,7 +134,7 @@ function stopOrbit() {
   if (state.orbitTimer !== null) { clearInterval(state.orbitTimer); state.orbitTimer = null; }
   $("orbit").setAttribute("aria-pressed", "false"); $("orbit").title = "Orbit";
 }
-function go(options) { if (!state.ready) return; stopOrbit(); state.map.flyTo({ ...options, padding:padding(), duration:reduceMotion() ? 0 : 950 }); }
+function go(options) { if (!state.ready) return; stopOrbit(); exitFocus(); state.map.flyTo({ ...options, padding:padding(), duration:reduceMotion() ? 0 : 950 }); }
 function fitBoundary() {
   if (!state.map) return; stopOrbit();
   const pitch = state.view?.mode === "network" ? 0 : 46;
@@ -169,7 +171,7 @@ function updateCamera() {
   $("elevation-readout").textContent = Number.isFinite(altitude) ? "Terrain " + Math.round(altitude) + " m" : "Terrain off";
 }
 function setView(mode) {
-  if (!state.ready) return; stopOrbit();
+  if (!state.ready) return; stopOrbit(); exitFocus();
   // Street geometry only exists in the tiles from zoom 14, so entering this style moves the camera to it.
   const street = STREET_MODES.includes(mode);
   if (street && state.map.getZoom() < 11) { state.scene.setMode(mode); go(CITY); return; }
@@ -179,9 +181,31 @@ function setView(mode) {
   state.map.easeTo(camera);
 }
 
+/* ---------- Building focus: one building, neighbours dimmed, one slow turn ---------- */
+const focusButton = () => document.querySelector("#focus-building");
+function exitFocus() {
+  if (!state.focus) return;
+  clearTimeout(state.focus.timer); state.focus = null; stopOrbit(); state.detail.setFocus(false);
+  delete $("stage").dataset.focus; focusButton()?.setAttribute("aria-pressed", "false"); if (focusButton()) focusButton().textContent = "Focus building";
+}
+function enterFocus() {
+  const feature = state.selected, pt = feature && centerOf(feature); if (!state.ready || !pt) return;
+  if (!STREET_MODES.includes(state.view?.mode)) state.scene.setMode("street");
+  if (!state.view.buildings) state.scene.setBuildings(true);
+  const pad = padding(), stage = $("stage").getBoundingClientRect(), height = heightOf(feature.properties).metres;
+  go({ center:pt, zoom:focusZoom(feature.geometry, pt[1], stage.width - pad.left - pad.right, height), pitch:60, bearing:state.map.getBearing() });
+  state.focus = { timer:setTimeout(() => {
+    if (reduceMotion() || !state.focus || state.orbitTimer !== null) return;
+    toggleOrbit(); state.focus.timer = setTimeout(stopOrbit, 72000); // 9 degrees every 1.8 s: one full turn, then the map rests
+  }, reduceMotion() ? 0 : 1100) };
+  $("stage").dataset.focus = "true"; state.detail.setFocus(true); showSelection(feature);
+  focusButton()?.setAttribute("aria-pressed", "true"); if (focusButton()) focusButton().textContent = "Exit focus";
+}
+
 /* ---------- Selection and inspector ---------- */
 const NO_SELECTION = "Select a road, building, amenity or settlement on the map, or choose one from search.";
 function clearSelection() {
+  exitFocus(); state.detail?.hide(null);
   state.selected = null;
   if (state.ready) state.map.getSource("atlas-selection")?.setData(emptyCollection());
   $("feature-name").textContent = "No feature selected"; $("feature-detail").textContent = NO_SELECTION;
@@ -189,6 +213,7 @@ function clearSelection() {
   for (const id of ["focus", "save-selection", "clear-selection"]) $(id).disabled = true;
 }
 function coverageOf(props) {
+  if (props.detail) return "Building detail pilot. " + (state.detail?.index?.sources || []).map(s => s.name + " (" + s.license + "). " + s.note).join(" ");
   if (props.osm_id) {
     const t = state.manifest?.layers?.towns?.timestamp;
     return "Statewide import from OpenStreetMap" + (t ? ", snapshot " + String(t).slice(0, 10) : "") + ". Places nobody has mapped are missing.";
@@ -196,15 +221,31 @@ function coverageOf(props) {
   return "Read from the map tile on screen (OpenFreeMap, OpenStreetMap data). Geometry can be cut at tile edges, so lengths and areas describe this fragment.";
 }
 const size = (v, unit) => (v < 10 ? v.toFixed(1) : Math.round(v).toLocaleString("en-GB")) + " " + unit;
+/** Highlight on the map, at the same height as the volume that is drawn for it. */
+function showSelection(feature) {
+  if (!feature.geometry || !state.ready) return;
+  state.detail?.hide(feature.properties.detail && feature.properties.id);
+  const h = heightOf(feature.properties), metres = feature.properties.detail ? h.metres : state.detail?.active ? 0 : h.metres || h.shown || 0;
+  state.map.getSource("atlas-selection")?.setData({ type:"FeatureCollection", features:[{ type:"Feature", geometry:feature.geometry, properties:{ height:typeOf(feature) === "building" && state.view?.buildings && metres ? metres + .4 : 0 } }] });
+}
+/** Preview, focus control and the illustrative switch for one building outline. */
+function buildingFigure(feature) {
+  const preview = buildingPreview(feature, { illustrative:state.illustrative }), caption = el("figcaption", { className:"foot", text:preview.caption() });
+  return el("figure", { className:"building-figure" }, preview.view, caption,
+    el("label", { className:"check" }, el("input", { type:"checkbox", id:"illustrative", checked:state.illustrative && preview.canIllustrate, disabled:!preview.canIllustrate, onchange:e => { state.illustrative = e.target.checked; preview.setIllustrative(state.illustrative); caption.textContent = preview.caption(); } }), el("span", { text:"Add illustrative details" })),
+    el("button", { type:"button", id:"focus-building", text:"Focus building", disabled:!state.ready, "aria-pressed":"false", onclick:() => state.focus ? exitFocus() : enterFocus() }));
+}
 function selectFeature(feature, fly = false) {
+  // A merged tile feature is many buildings; inspect one outline of it.
+  if (typeOf(feature) === "building" && feature.geometry?.type === "MultiPolygon") feature = { ...feature, geometry:partAt(feature.geometry, centerOf(feature)) };
   const props = feature.properties || {}, pt = centerOf(feature), type = typeOf(feature);
   state.selected = feature; panel("right", true);
-  const height = props.render_height == null ? NaN : Number(props.render_height);
-  if (feature.geometry && state.ready) state.map.getSource("atlas-selection")?.setData({ type:"FeatureCollection", features:[{ type:"Feature", geometry:feature.geometry, properties:{ height:type === "building" && state.view?.buildings && height > 0 ? height + .4 : 0 } }] });
+  exitFocus();
+  showSelection(feature);
   $("focus").disabled = $("save-selection").disabled = !pt || !state.ready; $("clear-selection").disabled = false;
   $("feature-name").textContent = featureName(feature);
-  const length = type === "road" ? lengthOf(feature.geometry) : 0, area = type === "building" ? areaOf(feature.geometry) : 0;
-  const fields = [
+  const length = type === "road" ? lengthOf(feature.geometry) : 0, outline = type === "building" && feature.geometry?.type === "Polygon";
+  const fields = outline ? buildingFacts(feature) : [
     ["Type", props.kind || props.highway || props.class || "Mapped feature"],
     ["Class", props.place || props.highway || props.class],
     ["Detail", props.subclass !== props.class ? props.subclass : null],
@@ -212,15 +253,13 @@ function selectFeature(feature, fly = false) {
     ["Surface", props.surface],
     ["One way", String(props.oneway) === "1" ? "Yes" : String(props.oneway) === "0" ? "No" : null],
     ["Length", length ? size(length, "m") + " (fragment)" : null],
-    ["Footprint", area ? size(area, "m²") + " (from mapped outline)" : null],
-    ["Height", height > 0 ? height.toFixed(1) + " m " + (height === DEFAULT_HEIGHT ? "(likely provider default)" : "(provider estimate)") : null],
     ["Coordinates", pt ? Number(pt[1]).toFixed(5) + ", " + Number(pt[0]).toFixed(5) : null],
     ["OSM ID", props.osm_id],
     ["Source", props.source || "OpenStreetMap / OpenFreeMap"],
   ];
   const dl = el("dl");
   for (const [k, v] of fields) if (v) dl.append(el("dt", { text:k }), el("dd", { text:String(v), className:["Coordinates", "OSM ID"].includes(k) ? "mono" : "" }));
-  $("feature-detail").replaceChildren(dl);
+  $("feature-detail").replaceChildren(...(outline ? [buildingFigure(feature)] : []), dl);
   $("feature-coverage").textContent = coverageOf(props);
   if (fly && pt) go({ center:pt, zoom:Math.max(state.map.getZoom(), 14), pitch:state.view?.mode === "network" ? 35 : 52 });
 }
@@ -230,6 +269,11 @@ function inspectAt(point, lngLat) {
   const own = ["round-point", "junction-point", "settlement-point", "roads-line"].filter(id => map.getLayer(id));
   const imported = own.length ? map.queryRenderedFeatures(hit, { layers:own }) : [];
   if (imported.length) { selectFeature(imported[0]); return true; }
+  // A building face drawn exactly under the pointer hides whatever is behind it.
+  if (state.detail?.active) {
+    const face = map.queryRenderedFeatures([point.x, point.y], { layers:["atlas-detail-volume", "atlas-detail-footprint", ...["atlas-street-amenities", "atlas-street-amenity-label"].filter(id => map.getLayer(id))] })[0];
+    if (face?.layer.id.startsWith("atlas-detail")) { state.detail.full(face.properties.id, state.detail.active).then(f => f && selectFeature(f)); return true; }
+  }
   const layers = baseSearchLayers(map, true);
   const found = layers.length ? map.queryRenderedFeatures(hit, { layers }) : [];
   const chosen = found.find(f => ["transportation", "transportation_name", "poi", "place"].includes(f.sourceLayer)) || found[0];
@@ -241,7 +285,10 @@ function inspectAt(point, lngLat) {
     const named = found.find(f => f.sourceLayer === "transportation_name" && f.properties.class === chosen.properties.class);
     feature.properties.name = named?.properties.name || named?.properties.ref || "Unnamed road";
   }
-  selectFeature(feature); return true;
+  selectFeature(feature);
+  // Selecting a building inside a pilot fetches its detailed record even from further out.
+  if (chosen.sourceLayer === "building" && state.detail) state.detail.find(centerOf(feature)).then(f => { if (f && state.selected === feature) selectFeature(f); });
+  return true;
 }
 
 /* ---------- Map layers ---------- */
@@ -306,6 +353,7 @@ function renderAvailability() {
     ["Vector map tiles", ...{ ok:["ok", "Loaded"], warn:["warn", "Some missing"], loading:["", "Connecting"], error:["error", "Unavailable"] }[state.tiles]],
     ["Terrain model", ...raster("atlas-dem", state.view?.terrain)],
     ["Sentinel-2 imagery", ...raster("atlas-imagery", ["imagery", "city"].includes(state.view?.mode))],
+    ["Building detail pilots", ...(state.detail?.status === "ok" ? state.detail.failed.size ? ["warn", "Some missing"] : ["ok", state.detail.active ? "Active" : "Ready"] : state.detail?.status === "error" ? ["error", "Unavailable"] : ["", "Loading"])],
     ...KEYS.map(k => [SOURCES[k].label, ...(state.available.has(k) ? ["ok", "Imported"] : state.invalid.has(k) ? ["error", "Failed check"] : state.inventoryDone ? ["", "Not imported"] : ["", "Loading"])]),
   ];
   $("data-availability").replaceChildren(...rows.map(([name, tone, text]) => el("li", {}, el("i", { className:"dot " + tone }), el("span", { text:name }), el("small", { text }))));
@@ -338,7 +386,7 @@ function renderLayerControls() {
 function renderLegend() {
   const street = isStreet(), item = (label, color, cls = "") => el("li", {}, el("i", { className:"key " + cls, color }), label);
   const rows = ROAD_GROUPS.map(g => item(g.label, g.map, "line"));
-  if (street) rows.push(item("Building, estimated height", "#84a3a2", "area"), ...(state.view.mode === "street" ? [item("Vegetation", "#1c4637", "area"), item("Water", "#14525f", "area")] : []), ...AMENITY_GROUPS.map(g => item(g.label, g.color)));
+  if (street) rows.push(...(state.detail?.active && state.detail.byBasis ? BASES.map(b => item(b.label, b.color, "area")) : [item("Building, estimated height", "#84a3a2", "area")]), ...(state.view.mode === "street" ? [item("Vegetation", "#1c4637", "area"), item("Water", "#14525f", "area")] : []), ...AMENITY_GROUPS.map(g => item(g.label, g.color)));
   else rows.push(item("Settlement", "#b5efff"), item("Kwara boundary", "#d4f53c", "line"));
   $("legend-items").replaceChildren(...rows);
 }
@@ -395,6 +443,17 @@ function renderBuildings(heights, settled = true) {
   const n = v => v.toLocaleString("en-GB"), dl = el("dl", { className:"mini" });
   for (const [k, v] of [["Fragments in view", n(s.total)], ["At 5 m, likely default", n(s.standard)], ["Other height value", n(s.varied)], ["No height", n(s.missing)], ["Tallest value", s.max === null ? "Unavailable" : s.max + " m"]]) dl.append(el("dt", { text:k }), el("dd", { text:v, "data-available":"true" }));
   $("building-summary").replaceChildren(dl);
+}
+/** Coverage of each pilot, as counted by the import script. */
+function renderPilots() {
+  const d = state.detail, host = $("detail-coverage"); if (!d) return;
+  if (d.status !== "ok") { host.replaceChildren(hint(d.status === "error" ? "Building detail files unavailable." : "Loading pilots")); return; }
+  const go = { "ago-market":"market", unilorin:"unilorin" };
+  host.replaceChildren(...d.index.areas.map(a => {
+    const c = a.coverage, dl = el("dl", { className:"mini" });
+    for (const [k, v] of [["Usable height", c.anyHeight], ["Recorded height", c.recordedHeight], ["Satellite height", c.satelliteHeight], ["Floor count", c.floors], ["Classification", c.classification], ["Roof information", c.roof], ["Building parts", c.parts]]) dl.append(el("dt", { text:k }), el("dd", { text:v.count && v.percent === 0 ? "<0.1%" : v.percent + "%", title:num(v.count) + " of " + num(c.buildings), "data-available":"true" }));
+    return el("section", { className:"pilot" }, el("button", { type:"button", className:"row", disabled:!state.ready, onclick:() => $(go[a.id]).click() }, el("i", { color:d.active === a.id ? "#d4f53c" : "#5f7a7d" }), el("b", { text:a.label }), el("small", { text:num(c.buildings) + " buildings" })), dl);
+  }));
 }
 function renderFootprints(areas, settled) {
   if (!areas?.length) { $("footprint-chart").replaceChildren(hint(!settled ? "Loading map tiles" : areas ? "No footprints mapped in this view." : "Unavailable here. Open City 3D or Street detail.")); return; }
@@ -570,7 +629,7 @@ function showScene(v) {
   document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === v.mode)));
   $("mode-note").textContent = MODE_NOTES[v.mode] + (v.mode === "imagery" && !v.terrain ? " · flat terrain" : "");
   $("building-volumes").checked = v.buildings; $("building-volumes").disabled = !v.buildingAvailable;
-  renderLayerControls(); renderLegend(); renderAvailability(); updateCamera(); scheduleViewport(); showCallouts();
+  renderLayerControls(); renderLegend(); renderAvailability(); updateCamera(); scheduleViewport(); showCallouts(); state.detail?.update();
 }
 
 /* ---------- Start ---------- */
@@ -583,7 +642,7 @@ function setupWorkspace() {
   });
   $("layers-panel").onclick = () => panel("left", $("stage").dataset.left !== "true");
   $("inspect-panel").onclick = () => panel("right", $("stage").dataset.right !== "true");
-  $("close-left").onclick = closeLeft; $("close-right").onclick = () => { panel("right", false); $("inspect-panel").focus(); };
+  $("close-left").onclick = closeLeft; $("close-right").onclick = () => { exitFocus(); panel("right", false); $("inspect-panel").focus(); };
   $("fullscreen").onclick = () => mapOnly(true); $("exit-map-only").onclick = () => mapOnly(false);
   $("strip-toggle").onclick = () => strip($("stage").dataset.strip !== "true");
   $("legend-toggle").onclick = () => { const on = $("legend-items").hidden; $("legend-items").hidden = !on; $("legend-toggle").setAttribute("aria-expanded", String(on)); };
@@ -594,12 +653,14 @@ function setupWorkspace() {
   document.addEventListener("keydown", e => {
     if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest?.("input,textarea,select") && !$("search").disabled) { e.preventDefault(); if (document.body.dataset.maponly === "true") mapOnly(false); $("search").focus(); }
     else if (e.key === "Escape" && document.body.dataset.maponly === "true") mapOnly(false);
+    else if (e.key === "Escape") exitFocus();
   });
   groupFilters("road-groups", ROAD_GROUPS, state.roadGroups, () => { state.scene?.setRoadGroups(state.roadGroups); scheduleViewport(); });
   groupFilters("amenity-groups", AMENITY_GROUPS, state.amenityGroups, () => { state.scene?.setAmenityGroups(state.amenityGroups); scheduleViewport(); });
   $("road-filter").addEventListener("input", renderLists);
   $("building-volumes").onchange = e => state.scene?.setBuildings(e.target.checked);
   $("varied-heights").onchange = e => { state.variedHeights = e.target.checked; state.scene?.setVariedHeights(e.target.checked); };
+  $("height-basis").onchange = e => { state.detail?.setByBasis(e.target.checked); renderLegend(); };
   $("buildings-here").onclick = $("amenities-here").onclick = () => setView("street"); $("buildings-dense").onclick = () => $("blocks").click();
   $("bookmark-form").onsubmit = e => { e.preventDefault(); const name = $("bookmark-name").value; if (state.ready && name.trim() && addBookmark(name)) $("bookmark-name").value = ""; };
   $("focus").onclick = () => { const pt = state.selected && centerOf(state.selected); if (pt) go({ center:pt, zoom:Math.max(state.map.getZoom(), 14.5), pitch:50 }); };
@@ -618,7 +679,7 @@ function setup() {
   const mapButtons = document.querySelectorAll(".map-tools button,.camera-stack button,.stack button");
   mapButtons.forEach(b => b.disabled = true);
   const inventory = loadInventory(); // local files: independent of the renderer and of the tile provider
-  const fail = message => { state.tiles = "error"; renderAvailability(); problem(message); $("street-zoom").textContent = "Map not loaded"; for (const id of ["street-road-count", "street-building-count", "street-poi-count"]) metric(id, null, "Needs the map"); for (const id of ["footprint-chart", "road-mix", "terrain-profile"]) $(id).replaceChildren(hint("Needs the map, which did not load.")); for (const id of ["building-summary", "road-list", "amenity-list", "layer-controls"]) $(id).replaceChildren(hint("Needs the map, which did not load.")); };
+  const fail = message => { state.tiles = "error"; renderAvailability(); problem(message); $("street-zoom").textContent = "Map not loaded"; for (const id of ["street-road-count", "street-building-count", "street-poi-count"]) metric(id, null, "Needs the map"); for (const id of ["footprint-chart", "road-mix", "terrain-profile"]) $(id).replaceChildren(hint("Needs the map, which did not load.")); for (const id of ["building-summary", "detail-coverage", "road-list", "amenity-list", "layer-controls"]) $(id).replaceChildren(hint("Needs the map, which did not load.")); };
   if (!window.maplibregl) { fail("The map renderer could not load. Check the internet connection. The imported settlement list still works."); return; }
   try {
     // Pixel ratio is capped: above 1.5 an integrated GPU pays for detail nobody sees.
@@ -638,21 +699,22 @@ function setup() {
       state.scene.setRoadGroups(state.roadGroups); state.scene.setAmenityGroups(state.amenityGroups); state.scene.setVariedHeights(state.variedHeights); filterPlaces();
       // Open on the city: imagery, mapped roads and footprints. "Kwara" returns to the whole state.
       state.scene.setMode("city"); map.jumpTo({ ...CITY, padding:padding() }); placeCallouts(map); rebuildViewport(); renderBookmarks();
+      state.detail = new BuildingDetail(map, state.scene, { onChange:() => { renderPilots(); renderAvailability(); renderLegend(); if (state.selected) showSelection(state.selected); }, onWarning:message => problem(message, true) }); state.detail.start();
       $("search").disabled = false; $("bookmark-save").disabled = false;
       mapButtons.forEach(b => b.disabled = false);
     });
     map.on("movestart", () => { if (state.tiles === "warn") { state.tiles = "ok"; renderAvailability(); } }); // a new view gets a fresh verdict
     map.on("idle", () => { scheduleViewport(); updateCamera(); });
     // Tiles still arriving: say so now. Otherwise "idle" follows at once and does the single full pass.
-    map.on("moveend", () => { if (!map.areTilesLoaded()) scheduleViewport(); showCallouts(); }); map.on("move", updateCamera); map.on("dragstart", stopOrbit); map.on("rotatestart", e => { if (e.originalEvent) stopOrbit(); });
+    map.on("moveend", () => { if (!map.areTilesLoaded()) scheduleViewport(); showCallouts(); state.detail?.update(); }); map.on("move", updateCamera); map.on("dragstart", stopOrbit); map.on("rotatestart", e => { if (e.originalEvent) stopOrbit(); });
     map.on("mousedown", stopOrbit); map.on("touchstart", stopOrbit); map.on("wheel", stopOrbit);
     map.getCanvas().addEventListener("keydown", e => {
       if (e.key !== "Enter" || !state.ready) return;
       const c = map.getCenter(); if (!inspectAt(map.project(c), c)) problem("Nothing mapped at the centre of the view.", true);
     });
     $("reset").onclick = () => { if (state.ready && isStreet()) state.scene.setMode("relief"); fitBoundary(); };
-    $("flat").onclick = () => { stopOrbit(); map.easeTo({ pitch:0, bearing:0, duration:reduceMotion() ? 0 : 450 }); };
-    $("tilt").onclick = () => { if (!state.ready) return; stopOrbit(); state.scene.setBuildings(true); map.easeTo({ pitch:57, bearing:-22, duration:reduceMotion() ? 0 : 600 }); };
+    $("flat").onclick = () => { stopOrbit(); exitFocus(); map.easeTo({ pitch:0, bearing:0, duration:reduceMotion() ? 0 : 450 }); };
+    $("tilt").onclick = () => { if (!state.ready) return; stopOrbit(); exitFocus(); state.scene.setBuildings(true); map.easeTo({ pitch:57, bearing:-22, duration:reduceMotion() ? 0 : 600 }); };
     $("orbit").onclick = toggleOrbit;
     for (const [id, camera] of Object.entries(PRESETS)) $(id).onclick = () => { if (!state.ready) return; state.scene.setMode(state.view?.mode === "city" ? "city" : "street"); go(camera); };
     document.addEventListener("visibilitychange", () => { if (document.hidden) { stopOrbit(); map.stop(); } });

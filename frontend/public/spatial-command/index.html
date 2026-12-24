@@ -82,14 +82,19 @@
         <p class="hint">Mapped road geometry only. No traffic feed is connected.</p>
       </div>
       <div data-panel="buildings" hidden>
+        <h3>Map tiles in view</h3>
         <div id="building-summary"><p class="hint">Loading map</p></div>
         <h3>Display</h3>
         <div class="filters">
           <label class="check"><input type="checkbox" id="building-volumes"><span>Extrude footprints in 3D</span></label>
           <label class="check"><input type="checkbox" id="varied-heights"><span>Only extrude heights other than 5 m</span></label>
+          <label class="check"><input type="checkbox" id="height-basis"><span>Colour pilots by height source</span></label>
         </div>
         <div class="stack"><button type="button" id="buildings-here">Street detail here</button><button type="button" id="buildings-dense">Go to dense Ilorin blocks</button></div>
-        <p class="hint">Footprints are mapped outlines from OpenStreetMap. Heights come from the tile provider. The repeated 5 m value looks like a default, not a measurement.</p>
+        <h3>Building detail pilots</h3>
+        <div id="detail-coverage"><p class="hint">Loading pilots</p></div>
+        <p class="hint">Share of buildings with each fact. Detail appears from zoom 16. Satellite heights are model estimates, not surveys.</p>
+        <p class="hint">Elsewhere, footprints are mapped outlines from OpenStreetMap. Heights come from the tile provider. The repeated 5 m value looks like a default, not a measurement.</p>
       </div>
       <div data-panel="amenities" hidden>
         <h3>Categories on the map</h3>
