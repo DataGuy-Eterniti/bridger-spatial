@@ -4,6 +4,7 @@
   "version": "0.6.0",
   "type": "module",
   "scripts": {
+    "ui-check:atlas": "node scripts/atlas-check.mjs",
     "ui-check:spatial": "node scripts/spatial-check.mjs",
     "scenarios:data": "cd .. && python -m scripts.build_scenarios_data",
     "ui-check:scenarios": "node scripts/scenarios-check.mjs",
