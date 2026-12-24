@@ -140,6 +140,17 @@ export class AtlasScene{
   const [low,usual,mid]=city?["#4f6d74","#5f8088","#a9c4c0"]:["#6f8f90","#84a3a2","#b9d0cb"];
   if(this.map.getLayer("atlas-building-volume"))this.map.setPaintProperty("atlas-building-volume","fill-extrusion-color",["interpolate",["linear"],["to-number",["get","render_height"],0],0,low,5,usual,12,mid,45,"#f4fbf6"]);
  }
+ // Building detail replaces these volumes inside a pilot area; flattened, they stay as plain footprints.
+ setFlat(on){
+  if(!this.map.getLayer("atlas-building-volume"))return;
+  this.map.setPaintProperty("atlas-building-volume","fill-extrusion-height",on?0:["to-number",["get","render_height"],0]);
+  this.map.setPaintProperty("atlas-building-volume","fill-extrusion-base",on?0:["max",0,["to-number",["get","render_min_height"],0]]);
+ }
+ // Focus mode: neighbours recede so the selected building stands out.
+ setDim(on){
+  if(!on)this.tintVolumes(this.mode==="city");
+  else if(this.map.getLayer("atlas-building-volume"))this.map.setPaintProperty("atlas-building-volume","fill-extrusion-color","#2b3f43");
+ }
  setBuildings(on){
   this.buildings=Boolean(on&&this.buildingAvailable);
   visible(this.map,"atlas-building-volume",this.buildings);
