@@ -64,3 +64,27 @@ Fixed an older defect: the footer elevation included the 1.2x display exaggerati
 Commands (from `frontend`): `npx vitest run --maxWorkers=2 --testTimeout=45000` 87 passed. `npm run build` (includes `tsc --noEmit`) passed. `npm run ui-check:atlas` 51 checks passed on the dev server. Backend pytest: 281 passed, 1 deselected. V2 capture `region` and `unilorin` sequences ran to a temporary folder. The three road colours passed a colour-blindness and contrast check on the card surface; local roads are neutral grey.
 
 Measured once on the UHD 620 in headless Edge at 1440 x 900: about 60 fps while rotating the city, first counts after about 4 to 5 s, and one or two pauses of 200 to 400 ms after each camera move while analytics recalculate. Imagery is 10 m per pixel, so the ground is soft at street level.
+
+## 24 December 2026 WAT | Atlas V4.1 building intelligence
+
+Added building detail for two pilots. `frontend/scripts/atlas-buildings.mjs` (`npm run atlas:buildings`, about 60 s, no new packages) reads only the needed tiles of Overture Buildings 2026-12-16.0 and Google Open Buildings 2.5D Temporal (2023-06-30) by range request and writes two compact files plus `buildings-index.json`.
+
+| Share of buildings | Ago Market (11,378) | UNILORIN (835) |
+|---|---|---|
+| Recorded height | 0% | 0% |
+| Satellite height estimate | 76.8% (8,739) | 58.1% (485) |
+| Any usable height | 76.8% | 58.8% (491) |
+| Floor count | 0% | 6.3% (53) |
+| Classification | 0.4% (40) | 2.8% (23) |
+| Roof information | 0% | 0% |
+| Building parts | 0% | 0% |
+
+The satellite share depends on this project's own rule: at least half of an outline's pixels must score 0.5 or more for building presence. A sampled shift test found no useful gain from moving the raster (best 0 to 4 m). At UNILORIN, 47 buildings have both floors and a satellite height; the median is 5.0 m per recorded floor, so the two sources do not agree closely. Heights are shown in the order recorded, satellite, floors x 3 m, unknown, and always name their source.
+
+The page gained: volumes at those heights from zoom 16, flat footprints where height is unknown, colouring by height source, a fuller building inspector, an SVG 3D preview with an optional labelled illustrative mode, a focus mode that dims neighbours and makes one turn, and pilot coverage in the Buildings panel. A pilot file loads only on zoom or selection. No roof or part geometry is drawn on the map because neither pilot has any.
+
+Moved the unused 186 MB `kwara_buildings.geojson` from `frontend/public/geo/` to `data/raw/geo/` (now ignored by Git and Docker) and changed the output path in `scripts/fetch_kwara.py`. It adds only sparse class and floor tags. `frontend/dist` is now 3.6 MB.
+
+Commands: `npx vitest run --maxWorkers=2 --testTimeout=45000` 94 passed. `npm run build` passed with the existing chunk size warning. `npm run ui-check:atlas` 57 checks passed. Backend pytest 281 passed, 1 deselected. V2 capture `region` and `unilorin` sequences ran to a temporary folder. On the UHD 620 in headless Edge, rotating the dense market view ran at about 30 fps with and without the new layer; ten 3D on/off toggles in each mode ran without a crash. An earlier crash came from a test script that copied the whole map object out of the page.
+
+Known limits: satellite heights are model estimates whose published error was measured outside Africa. Near a pilot's edge, buildings outside it are drawn flat while the detail is active. UNTESTED: real accuracy against surveyed heights, `scripts/fetch_kwara.py` after its path change (compiled only), Firefox, Safari, physical phones.
