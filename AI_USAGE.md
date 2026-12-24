@@ -56,3 +56,9 @@ Under the maintainer's direction, OpenAI Codex inspected the current Atlas map, 
 ### 23 December 2026 · Atlas cinematic V2
 
 OpenAI Codex reviewed the supplied production brief, four visual references, PICO SVG and score files. It surveyed loaded map features, identified an Ilorin block cluster using the existing local inventory, revised the Street detail layers and inspector, and added two camera presets. Codex wrote the V2 capture and composition scripts, selected camera paths and musical edit points, used the existing synthetic workflow captures, and prepared the second gallery and documentation. The owner supplied the soundtrack, identified in the handoff as an original OpenAI Sound generation. The reference images informed visual direction only. PICO branding is for project context. Publication and rights review remain with the maintainer.
+
+### 24 December 2026 · Atlas V4 workspace
+
+The maintainer supplied a written brief for a geographic intelligence workspace: navigation, search, inspector, analytics from real data only, saved locations, responsive layout, and no fabricated feeds. The brief mentioned a reference image, but Claude Code received none and worked from the text. Claude Code (Claude Opus 5.6) inspected the existing page and capture scripts, designed and wrote the interface, `atlas-core.mjs`, the unit tests and `frontend/scripts/atlas-check.mjs`, ran the checks listed in `BUILD_LOG.md`, and reviewed screenshots. Nothing was committed, pushed or deployed. Maintainer review is pending.
+
+The maintainer then supplied the reference image (a third-party "Dubai Digital Twin" dashboard picture) and asked for a redesign towards it. Claude Code used it for layout and mood only, wrote the City 3D style, cards and charts, and replaced the reference's live-data cards with figures calculated from the available map data. No part of the image was copied into the project.
