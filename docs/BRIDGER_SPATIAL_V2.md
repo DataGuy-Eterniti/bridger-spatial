@@ -8,7 +8,7 @@ Close other coding agents first. Extract the ZIP to a new directory under your h
 
     & .\Install-BridgerSpatial.ps1 -Project "$HOME\bridger-spatial"
 
-No dependency installation, network import or Git actions happen during installation. A timestamped backup is placed under your home folder; the original Spatial page is preserved as SpatialWorkflow.tsx. Existing nonempty tests are not replaced. The untracked 186 MB building file is untouched; the new map never loads it. Vite may still copy it to dist because it remains in public/geo. Avoid staging or publishing that file; move it outside public only once you've checked whether the preserved workflow references it.
+No dependency installation, network import or Git actions happen during installation. A timestamped backup is placed under your home folder; the original Spatial page is preserved as SpatialWorkflow.tsx. Existing nonempty tests are not replaced. The 186 MB raw building extract is not used by any page. It now lives in data/raw/geo, which Git and Docker ignore, so builds no longer copy it.
 
 ## Validate locally
 From project root, run:

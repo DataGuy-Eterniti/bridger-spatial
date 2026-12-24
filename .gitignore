@@ -14,3 +14,7 @@ dist/
 # Databases (seeded at runtime)
 *.db
 *.db-journal
+
+# Raw geographic extracts (large, re-downloadable)
+data/raw/
+frontend/public/geo/*buildings*

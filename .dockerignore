@@ -17,3 +17,5 @@ data/*.db-journal
 docs/transcripts/
 results/*_ui/
 tests/
+data/raw/
+frontend/public/geo/*buildings*
