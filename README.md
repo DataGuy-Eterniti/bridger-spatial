@@ -70,6 +70,20 @@ The original BRIDGER research is retained in [research/REFERENCES.md](research/R
 
 The map needs internet access for external tiles and browser modules, and a compatible WebGL renderer. No private traffic key or paid model call is required for browsing Atlas.
 
+### Atlas gallery
+
+[Recording guide and source credits](docs/ATLAS_FILM.md) · The 45-second V2 film and the original cut are not stored in the repository because of their size.
+
+| Ilorin city centre | Old Yidi Road near Ago Market |
+| --- | --- |
+| ![Road hierarchy and mapped footprints in Ilorin](docs/assets/screens/atlas-v2/01-ilorin.png) | ![Oblique view along Old Yidi Road](docs/assets/screens/atlas-v2/02-old-yidi.png) |
+| **Ilorin blocks** | **Tanke** |
+| ![Provider-estimated volumes west of Ago Market](docs/assets/screens/atlas-v2/03-orbit.png) | ![Mapped local streets in Tanke](docs/assets/screens/atlas-v2/04-tanke.png) |
+| **UNILORIN inspector** | **Builder project** |
+| ![University of Ilorin feature and source](docs/assets/screens/atlas-v2/05-unilorin.png) | ![BRIDGER Atlas and PICO Space Program builder project closing credits](docs/assets/screens/atlas-v2/06-builder.png) |
+
+Select **Ago Market** or **Ilorin blocks** for the new close views. **Network** restores the regional map. The video shows a browser project with a separate simulated agency workflow.
+
 ### Four map modes
 
 | Mode | What appears | Data |
