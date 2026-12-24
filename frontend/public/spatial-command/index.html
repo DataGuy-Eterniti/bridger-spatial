@@ -3,80 +3,197 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BRIDGER Atlas · Kwara</title>
+<meta name="theme-color" content="#0a1719">
+<link rel="icon" href="/brand/favicon-warm.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.23.0/dist/maplibre-gl.css">
 <link rel="stylesheet" href="./styles.css">
 <script type="module" src="./bootstrap.mjs"></script>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <symbol id="i-overview" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M6 9.5V20h12V9.5M10 20v-6h4v6"/></symbol>
+  <symbol id="i-roads" viewBox="0 0 24 24"><path d="M8 3 4 21M16 3l4 18M12 4v3M12 10.5v3M12 17v3"/></symbol>
+  <symbol id="i-buildings" viewBox="0 0 24 24"><path d="M4 21V8l7-4v17M11 9h9v12M3 21h18M7 11v0M7 15v0M15 13v0M15 17v0"/></symbol>
+  <symbol id="i-amenities" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21zM12 6.500v6M9 9.500h6"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5zM3 12.500l9 5 9-5M3 17l9 5 9-5"/></symbol>
+  <symbol id="i-saved" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.500L6 21z"/></symbol>
+  <symbol id="i-workflow" viewBox="0 0 24 24"><path d="M9 6h6M7 8l4 8M17 8l-4 8"/><circle cx="6" cy="6" r="2.500"/><circle cx="18" cy="6" r="2.500"/><circle cx="12" cy="18" r="2.500"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM9 5v14M17 9.500 14.500 12l2.500 2.500"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+  <symbol id="i-top" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 12h16M12 4v16"/></symbol>
+  <symbol id="i-aerial" viewBox="0 0 24 24"><path d="M7 7h10l5 11H2zM4.500 12.500h15M12 7v11"/></symbol>
+  <symbol id="i-orbit" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 3v4h-4"/><circle cx="12" cy="12" r="2"/></symbol>
+</defs></svg>
+<a class="skip" href="#map">Skip to map</a>
 <header class="top">
-  <a class="brand" href="/" title="BRIDGER home"><img src="/brand/primary-horizontal-lime.svg" alt="BRIDGER"></a>
-  <div class="identity"><strong>Atlas</strong><span>Kwara State, Nigeria</span></div>
-  <div id="map-status" role="status" class="map-status"><span class="status-dot"></span><span id="map-status-text">Initializing map</span></div>
-  <div class="top-actions"><button id="layers-panel" aria-controls="inventory-panel" aria-expanded="true" type="button">Layers</button><button id="inspect-panel" aria-controls="inspection-panel" aria-expanded="false" type="button">Inspect</button><button id="fullscreen" type="button" title="Toggle a map-only view">Map only</button></div>
-</header>
-<main id="stage" data-left="true" data-right="false">
-  <div id="map" aria-label="Interactive geographic map of Kwara"></div>
-  <aside id="inventory-panel" class="floating left" aria-label="Infrastructure and map layers">
-    <div class="panel-head"><h1>Infrastructure</h1><button class="close" id="close-left" type="button" aria-label="Hide layers">×</button></div>
-    <div class="panel-scroll">
-      <label class="label" for="search">Find a location</label>
-      <input id="search" type="search" placeholder="Road, settlement, amenity" disabled autocomplete="off">
-      <div class="hint" id="search-scope">Waiting for map data</div>
-      <div id="search-results" class="results" aria-live="polite"></div>
-      <div class="section-line"><h2>Inventory</h2><span id="inventory-status">Loading</span></div>
-      <div class="metrics">
-        <div><strong id="count-towns">—</strong><span>Settlements</span></div>
-        <div><strong id="count-roads">—</strong><span>Road ways</span></div>
-        <div><strong id="count-roundabouts">—</strong><span>Roundabout features</span></div>
-        <div><strong id="count-junctions">—</strong><span>Signals / junctions</span></div>
+  <h1 class="lockup"><a class="brand" href="/" target="_top" title="BRIDGER home"><img src="/brand/primary-horizontal-lime.svg" alt="BRIDGER"></a><span class="wordmark">Atlas</span></h1>
+  <div class="identity"><strong>Kwara State, Nigeria</strong><span id="place-context">Statewide view</span></div>
+  <div class="search" role="search">
+    <svg aria-hidden="true"><use href="#i-search"/></svg>
+    <input id="search" type="search" placeholder="Search settlements, roads, amenities" aria-label="Search infrastructure" aria-controls="search-panel" aria-expanded="false" disabled autocomplete="off" spellcheck="false">
+    <kbd aria-hidden="true">/</kbd>
+    <div id="search-panel" class="search-panel" hidden>
+      <div class="chips" role="group" aria-label="Filter results by type">
+        <button type="button" data-search-type="all" aria-pressed="true">All</button>
+        <button type="button" data-search-type="settlement" aria-pressed="false">Settlements</button>
+        <button type="button" data-search-type="road" aria-pressed="false">Roads</button>
+        <button type="button" data-search-type="amenity" aria-pressed="false">Amenities</button>
       </div>
-      <div class="section-line"><h2>Map overlays</h2></div>
-      <div id="layer-controls"></div>
-      <div class="section-line"><h2>Coverage</h2></div>
-      <p class="hint" id="viewport-status">Visible map features not yet indexed.</p>
-      <div class="section-line"><h2>Street detail</h2><span id="street-zoom">Zoom in</span></div>
-      <div class="street-counts"><div><b id="street-road-count">—</b><span>Road fragments</span></div><div><b id="street-building-count">—</b><span>Building fragments</span></div><div><b id="street-poi-count">—</b><span>Named amenities</span></div></div>
-      <p class="hint">Visible tile fragments only; zoom 15+ for buildings and public amenities. Not a census or traffic count.</p>
-      <p class="hint no-feed"><span></span> No live traffic feed connected</p>
+      <p class="hint" id="search-scope" role="status">Waiting for map data</p>
+      <div id="search-results" class="results"></div>
+    </div>
+  </div>
+  <div id="map-status" role="status" class="map-status" data-state="loading"><span class="status-dot"></span><span id="map-status-text">Initializing map</span></div>
+  <div class="top-actions">
+    <button id="inspect-panel" aria-controls="inspection-panel" aria-expanded="false" type="button">Inspector</button>
+    <button id="fullscreen" type="button" title="Hide every panel and show only the map">Map only</button>
+    <button id="browser-fullscreen" class="icon" type="button" aria-pressed="false" aria-label="Full screen" title="Full screen"><svg aria-hidden="true"><use href="#i-full"/></svg></button>
+  </div>
+</header>
+<main id="stage" data-left="true" data-right="false" data-strip="true" data-maponly="false">
+  <div id="map" role="region" tabindex="-1" aria-label="Interactive geographic map of Kwara. Arrow keys pan, plus and minus zoom, Enter inspects the map centre."></div>
+  <nav class="rail" aria-label="Atlas workspace">
+    <button type="button" data-section="overview" aria-controls="inventory-panel" aria-expanded="true"><svg aria-hidden="true"><use href="#i-overview"/></svg><span>Overview</span></button>
+    <button type="button" data-section="roads" aria-controls="inventory-panel" aria-expanded="false" title="Road network"><svg aria-hidden="true"><use href="#i-roads"/></svg><span>Road network</span></button>
+    <button type="button" data-section="buildings" aria-controls="inventory-panel" aria-expanded="false"><svg aria-hidden="true"><use href="#i-buildings"/></svg><span>Buildings</span></button>
+    <button type="button" data-section="amenities" aria-controls="inventory-panel" aria-expanded="false" title="Public infrastructure"><svg aria-hidden="true"><use href="#i-amenities"/></svg><span>Public places</span></button>
+    <button type="button" data-section="layers" aria-controls="inventory-panel" aria-expanded="false" title="Geographic layers"><svg aria-hidden="true"><use href="#i-layers"/></svg><span>Map layers</span></button>
+    <button type="button" data-section="saved" aria-controls="inventory-panel" aria-expanded="false" title="Saved locations"><svg aria-hidden="true"><use href="#i-saved"/></svg><span>Saved places</span></button>
+    <button type="button" data-section="workflow" aria-controls="inventory-panel" aria-expanded="false" title="Agency workflow"><svg aria-hidden="true"><use href="#i-workflow"/></svg><span>Agency workflow</span></button>
+    <button type="button" id="layers-panel" class="rail-toggle" aria-controls="inventory-panel" aria-expanded="true" title="Show or hide the side panel"><svg aria-hidden="true"><use href="#i-panel"/></svg><span>Side panel</span></button>
+  </nav>
+  <aside id="inventory-panel" class="floating left" aria-labelledby="panel-title">
+    <div class="panel-head"><h2 id="panel-title">Overview</h2><button class="close" id="close-left" type="button" aria-label="Hide side panel">×</button></div>
+    <div class="panel-scroll">
+      <div data-panel="overview">
+        <h3>Mapped road length <span id="road-mix-note"></span></h3>
+        <div id="road-mix" class="donut-row"><p class="hint">Loading map</p></div>
+        <p class="hint" id="viewport-status">Visible map features not yet indexed.</p>
+      </div>
+      <div data-panel="roads" hidden>
+        <h3>Road classes on the map</h3>
+        <div id="road-groups" class="filters"></div>
+        <h3>Named roads in view <span id="road-list-count"></span></h3>
+        <input id="road-filter" class="field" type="search" placeholder="Filter by name" aria-label="Filter named roads in view" autocomplete="off">
+        <div id="road-list" class="list"><p class="hint">Loading map</p></div>
+        <p class="hint">Mapped road geometry only. No traffic feed is connected.</p>
+      </div>
+      <div data-panel="buildings" hidden>
+        <div id="building-summary"><p class="hint">Loading map</p></div>
+        <h3>Display</h3>
+        <div class="filters">
+          <label class="check"><input type="checkbox" id="building-volumes"><span>Extrude footprints in 3D</span></label>
+          <label class="check"><input type="checkbox" id="varied-heights"><span>Only extrude heights other than 5 m</span></label>
+        </div>
+        <div class="stack"><button type="button" id="buildings-here">Street detail here</button><button type="button" id="buildings-dense">Go to dense Ilorin blocks</button></div>
+        <p class="hint">Footprints are mapped outlines from OpenStreetMap. Heights come from the tile provider. The repeated 5 m value looks like a default, not a measurement.</p>
+      </div>
+      <div data-panel="amenities" hidden>
+        <h3>Categories on the map</h3>
+        <div id="amenity-groups" class="filters"></div>
+        <h3>Named amenities in view <span id="amenity-list-count"></span></h3>
+        <div id="amenity-list" class="list"><p class="hint">Loading map</p></div>
+        <div class="stack"><button type="button" id="amenities-here">Street detail here</button></div>
+        <p class="hint">Names and categories are OpenStreetMap tags, shown as published.</p>
+      </div>
+      <div data-panel="layers" hidden>
+        <h3>Map overlays</h3>
+        <div id="layer-controls"><p class="hint">Loading map</p></div>
+        <h3>Data availability</h3>
+        <ul id="data-availability" class="availability"></ul>
+      </div>
+      <div data-panel="saved" hidden>
+        <form id="bookmark-form">
+          <label class="label" for="bookmark-name">Save the current view</label>
+          <div class="inline"><input id="bookmark-name" class="field" type="text" maxlength="60" required placeholder="Name this location" autocomplete="off"><button type="submit" id="bookmark-save" class="primary" disabled>Save</button></div>
+        </form>
+        <p id="bookmark-message" class="hint" role="status">Stored in this browser only.</p>
+        <ul id="bookmark-list" class="list"></ul>
+      </div>
+      <div data-panel="workflow" hidden>
+        <p class="sandbox">SIMULATED AGENCY DATA · SANDBOX</p>
+        <p class="body">Step through how BRIDGER coordinates KW-IRS, VIO and FRSC on a driver licence case. The replay uses synthetic records and is separate from this map.</p>
+        <a class="button primary" href="/spatial?view=workflow" target="_top">Open workflow replay</a>
+      </div>
     </div>
   </aside>
-  <section class="map-tools" aria-label="Camera and basemap controls">
+  <section class="map-tools" aria-label="Map style and locations">
     <div class="mode-group" role="group" aria-label="Map style">
+      <button type="button" data-mode="city" aria-pressed="false">City 3D</button>
       <button type="button" data-mode="network" aria-pressed="true">Network</button>
       <button type="button" data-mode="relief" aria-pressed="false">Relief</button>
       <button type="button" data-mode="imagery" aria-pressed="false">Satellite</button>
       <button type="button" data-mode="street" aria-pressed="false">Street detail</button>
     </div>
-    <div class="camera-group">
-      <button type="button" id="reset" title="Fit actual Kwara boundary">Kwara</button>
-      <button type="button" id="ilorin" title="Fly to Ilorin city centre">Ilorin</button>
-      <button type="button" id="market" title="Explore the mapped streets around Ago Market, Ilorin">Ago Market</button>
+    <div class="camera-group" role="group" aria-label="Go to a location">
+      <button type="button" id="reset" title="Fit the Kwara boundary">Kwara</button>
+      <button type="button" id="ilorin" title="Ilorin city centre">Ilorin</button>
+      <button type="button" id="market" title="Mapped streets around Ago Market, Ilorin">Ago Market</button>
       <button type="button" id="blocks" title="Dense mapped blocks west of Ago Market">Ilorin blocks</button>
-      <button type="button" id="tanke" title="Tanke-Oke-Odo public neighborhood">Tanke</button>
+      <button type="button" id="tanke" title="Tanke-Oke-Odo neighbourhood">Tanke</button>
       <button type="button" id="unilorin" title="University of Ilorin campus">UNILORIN</button>
-      <button type="button" id="flat">Top-down</button>
-      <button type="button" id="tilt">Aerial</button>
-      <button type="button" id="orbit" aria-pressed="false">Orbit</button>
     </div>
-    <div class="camera-readout" aria-label="Map camera readout"><span id="coords">—</span><span id="zoom-readout">—</span><span id="bearing-readout">—</span><span id="pitch-readout">—</span><span id="elevation-readout">—</span></div>
-    <p id="mode-note" class="view-note">Vector roads and settlements · map geometry, not live movement</p>
+  </section>
+  <section class="camera-stack" aria-label="Camera angle">
+    <button type="button" id="flat" aria-label="Top-down view" title="Top-down view"><svg aria-hidden="true"><use href="#i-top"/></svg></button>
+    <button type="button" id="tilt" aria-label="Aerial view" title="Aerial view"><svg aria-hidden="true"><use href="#i-aerial"/></svg></button>
+    <button type="button" id="orbit" aria-pressed="false" aria-label="Orbit" title="Orbit"><svg aria-hidden="true"><use href="#i-orbit"/></svg></button>
   </section>
   <div id="map-error" class="map-error" role="alert" hidden></div>
   <aside id="inspection-panel" class="floating right" aria-label="Feature inspector" hidden>
-    <div class="panel-head"><h1>Feature inspector</h1><button id="close-right" type="button" class="close" aria-label="Close inspector">×</button></div>
+    <div class="panel-head"><h2>Feature inspector</h2><button id="close-right" type="button" class="close" aria-label="Close inspector">×</button></div>
     <div class="panel-scroll">
-      <h2 class="feature-name" id="feature-name">No feature selected</h2>
-      <div id="feature-detail" class="hint">Select a mapped road, building, public amenity, settlement or imported feature.</div>
-      <div class="inspect-actions"><button type="button" id="focus">Fly to feature</button><button type="button" id="clear-selection">Clear</button></div>
-      <div class="section-line"><h2>Data sources</h2></div>
-      <p id="provenance" class="hint">OpenFreeMap / OpenStreetMap contributors.</p>
+      <h3 class="feature-name" id="feature-name">No feature selected</h3>
+      <div id="feature-detail" class="hint">Select a road, building, amenity or settlement on the map, or choose one from search.</div>
+      <div class="inspect-actions"><button type="button" id="focus" class="primary">Fly to feature</button><button type="button" id="save-selection">Save</button><button type="button" id="clear-selection">Clear</button></div>
+      <h3>Source and coverage</h3>
+      <p id="feature-coverage" class="hint">Select a feature to see where its record comes from.</p>
+      <h3>Map data credits</h3>
+      <ul id="provenance" class="credits"><li>OpenFreeMap / OpenStreetMap contributors</li></ul>
       <a id="boundary-credit" href="https://www.geoboundaries.org/" hidden target="_blank" rel="noopener noreferrer">geoBoundaries credits</a>
       <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap license</a>
       <a href="https://mapterhorn.com/attribution/" target="_blank" rel="noopener noreferrer">Mapterhorn source licenses</a>
     </div>
   </aside>
-  <div id="map-legend" class="legend"><i class="road"></i>Road network <i class="town"></i>Settlements <i class="boundary"></i>Boundary</div>
+  <section class="context-cards" id="context-cards" aria-label="Around the view centre">
+    <div class="card"><h2>Terrain profile <span id="terrain-span"></span></h2><div id="terrain-profile"><p class="hint">Loading elevation</p></div></div>
+    <div class="card"><h2>Nearest settlements</h2><div id="nearest-list" class="list"><p class="hint">Loading inventory</p></div></div>
+  </section>
+  <div id="map-legend" class="legend"><button type="button" id="legend-toggle" aria-expanded="true" aria-controls="legend-items">Legend</button><ul id="legend-items"></ul></div>
+  <section class="strip" id="analytics-strip" aria-label="Geographic analytics" tabindex="0">
+    <div class="card"><h2>Data status</h2>
+      <p class="status-line" id="tile-status"><i class="dot"></i><span>Connecting</span></p>
+      <div class="stat"><strong id="inventory-status">—</strong><span>inventory files imported</span><i class="pips" id="inventory-pips" aria-hidden="true"></i><small id="inventory-detail">Loading</small></div></div>
+    <div class="card"><h2>In this map view</h2>
+      <dl class="figures">
+        <dt>Road fragments<small id="street-road-note"></small></dt><dd id="street-road-count">—</dd>
+        <dt>Building fragments<small id="street-building-note"></small></dt><dd id="street-building-count">—</dd>
+        <dt>Named public places<small id="street-poi-note"></small></dt><dd id="street-poi-count">—</dd>
+      </dl><p class="foot" id="street-zoom">Loading</p></div>
+    <div class="card"><h2>Settlements <span>Statewide</span></h2>
+      <div class="stat"><strong id="count-towns">—</strong></div><div id="settlement-classes"><p class="hint">Loading inventory</p></div></div>
+    <div class="card"><h2>Settlement density <span>Statewide</span></h2><div id="density-map"><p class="hint">Loading inventory</p></div></div>
+    <div class="card"><h2>Footprint size, m² <span>In view</span></h2><div id="footprint-chart"><p class="hint">Loading map</p></div></div>
+    <div class="card"><h2>Key geography <span>Statewide</span></h2><dl class="figures" id="state-stats"></dl></div>
+    <div class="card"><h2>Data gaps</h2>
+      <dl class="figures">
+        <dt>Road ways</dt><dd id="count-roads">—</dd>
+        <dt>Roundabouts</dt><dd id="count-roundabouts">—</dd>
+        <dt>Signals, junctions</dt><dd id="count-junctions">—</dd>
+        <dt>Unnamed places</dt><dd id="gap-unnamed">—</dd>
+        <dt>Default heights</dt><dd id="gap-heights">—</dd>
+      </dl></div>
+  </section>
+  <button type="button" id="exit-map-only" hidden>Show panels</button>
 </main>
-<footer><span>Static geographic intelligence · no live surveillance</span><span id="local-clock"></span></footer>
+<footer>
+  <button type="button" id="strip-toggle" aria-controls="analytics-strip" aria-expanded="true">Hide analytics</button>
+  <span id="mode-note" class="view-note">Static map geometry, not live movement</span>
+  <div class="camera-readout" role="group" aria-label="Map camera readout"><span id="coords">—</span><span id="zoom-readout">—</span><span id="bearing-readout">—</span><span id="pitch-readout">—</span><span id="elevation-readout">—</span></div>
+  <span id="local-clock"></span>
+</footer>
 </body>
 </html>
