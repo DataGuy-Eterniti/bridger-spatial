@@ -77,7 +77,10 @@ function selectFeature(feature, fly=false) {
     ["Traffic","Unavailable — no live feed"],
     ["Source",props.source||"OpenStreetMap / OpenFreeMap"]
   ];
-  for(const [k,v] of fields){const dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=k;dd.textContent=String(v);dl.append(dt,dd);}
+  for(const [k,v] of fields){
+    if(v==="Not provided")continue;
+    const dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=k;dd.textContent=String(v);dl.append(dt,dd);
+  }
   $("feature-detail").replaceChildren(dl);
   if(fly&&pt) go({center:pt,zoom:Math.max(state.map.getZoom(),14),pitch:state.view?.mode==="network"?35:52});
 }
@@ -258,6 +261,8 @@ function toggleOrbit(){
  tick();state.orbitTimer=setInterval(tick,1800);
 }
 function setup(){
+ const mapButtons=document.querySelectorAll(".map-tools button");
+ mapButtons.forEach(button=>button.disabled=true);
  if(!window.maplibregl){status("Renderer unavailable");problem("MapLibre could not load. Check your internet connection and WebGL support.");return;}
  try{
   const map=new maplibregl.Map({container:"map",style:"https://tiles.openfreemap.org/styles/dark",center:[4.73,8.82],zoom:7.3,pitch:40,bearing:-15,maxPitch:65,minZoom:5,maxZoom:19,renderWorldCopies:false,canvasContextAttributes:{antialias:false,powerPreference:"low-power"},attributionControl:true});
@@ -273,11 +278,14 @@ function setup(){
   document.querySelectorAll("[data-mode]").forEach(button=>button.onclick=()=>setView(button.dataset.mode));
   map.on("error",e=>{console.warn("Tile error",e.error);if(state.scene?.handleError(e.sourceId))return;const now=Date.now();if(now-state.lastError>8000){state.lastError=now;status("Some map tiles unavailable");}});
   map.on("load",async()=>{
-   state.ready=true;$("search").disabled=false;$("map-error").hidden=true;
+   $("map-error").hidden=true;
    state.scene=new AtlasScene(map,{onChange:showScene,onWarning:message=>problem(message,true)});state.scene.initialize();
-   const inventory=await loadInventory();installInventoryLayers(map,inventory);renderLayerControls();
+   const inventory=await loadInventory();installInventoryLayers(map,inventory);
+   state.ready=true;
    // Default relief is a deliberate visual upgrade; network can be restored with one click or on tile failure.
    state.scene.setMode("relief");fitBoundary();rebuildViewport();
+   $("search").disabled=false;
+   mapButtons.forEach(button=>button.disabled=false);
   });
   map.on("moveend",()=>{rebuildViewport();updateCamera();});map.on("idle",()=>{rebuildViewport();updateCamera();});
   map.on("move",updateCamera);map.on("dragstart",stopOrbit);map.on("rotatestart",e=>{if(e.originalEvent)stopOrbit();});
@@ -291,7 +299,19 @@ function setup(){
   // UNILORIN official 2025 physical infrastructure report.
   const streetPreset=center=>{if(!state.ready)return;state.scene.setMode("street");go({center,zoom:16.6,pitch:52,bearing:-17});};
   $("tanke").onclick=()=>streetPreset([4.63075,8.4744]);
+  // Mapped Old Yidi Road frontage near Ago Market (OpenFreeMap POI).
+  $("market").onclick=()=>{
+    if(!state.ready)return;
+    state.scene.setMode("street");
+    go({center:[4.54744935,8.49494282],zoom:17.35,pitch:58,bearing:22});
+  };
   $("unilorin").onclick=()=>streetPreset([4.674608,8.48743]);
+  // Dense cluster identified offline in the local OSM footprint inventory.
+  $("blocks").onclick=()=>{
+    if(!state.ready)return;
+    state.scene.setMode("street");
+    go({center:[4.5462616,8.4934874],zoom:17.85,pitch:61,bearing:-33});
+  };
   $("orbit").onclick=toggleOrbit;$("search").addEventListener("input",searchInventory);
   document.addEventListener("visibilitychange",()=>{if(document.hidden){stopOrbit();map.stop();}});
   const clock=()=>{$("local-clock").textContent=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Lagos",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).format(new Date())+" WAT";};
