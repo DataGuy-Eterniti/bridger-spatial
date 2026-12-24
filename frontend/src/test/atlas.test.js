@@ -1,9 +1,11 @@
 // Standalone Atlas page: pure helpers, plus the real index.html and app.js against a stub map.
 // Plain JavaScript because the page is served as static ES modules, outside the TypeScript build.
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import * as core from "../../public/spatial-command/atlas-core.mjs";
+import * as detail from "../../public/spatial-command/atlas-detail.mjs";
+import { buildFaces, buildingPreview, project } from "../../public/spatial-command/atlas-preview.mjs";
 
 const dir = resolve(process.cwd(), "public/spatial-command");
 const read = name => readFileSync(resolve(dir, name), "utf8");
@@ -76,6 +78,47 @@ describe("atlas-core", () => {
   });
 });
 
+describe("building detail", () => {
+  const index = JSON.parse(read("data/buildings-index.json")), files = index.areas.map(a => detail.decodeBuildings(JSON.parse(read("data/" + a.file))));
+  const box = { type: "Polygon", coordinates: square(4, 8, .0002) }, make = p => ({ type: "Feature", geometry: box, properties: { kind: "Building footprint", ...p } });
+  it("ranks height sources and never turns a default into a height", () => {
+    expect(detail.heightOf({ hr: 9, hs: 6, floors: 2 })).toMatchObject({ metres: 9, basis: "recorded" });
+    expect(detail.heightOf({ hs: 6, floors: 4 })).toMatchObject({ metres: 6, basis: "satellite" });
+    expect(detail.heightOf({ floors: 4 })).toMatchObject({ metres: 12, basis: "floors" });
+    expect(detail.heightOf({ render_height: 5 })).toMatchObject({ metres: 0, basis: "unknown", text: "likely provider default" });
+    expect(detail.heightOf({ hr: 0, floors: "0" })).toMatchObject({ metres: 0, basis: "unknown" });
+  });
+  it("publishes coverage that matches the shipped files, with every outline inside its pilot", () => {
+    index.areas.forEach((a, i) => {
+      const all = files[i].features, n = f => all.filter(q => f(q.properties)).length, c = a.coverage, [w, s, e, north] = a.bbox;
+      expect([c.buildings, c.satelliteHeight.count, c.floors.count, c.classification.count, c.roof.count]).toEqual([all.length, n(p => p.hs), n(p => p.floors), n(p => p.class || p.subtype), n(p => p.roof)]);
+      expect(new Set(all.map(f => f.properties.id)).size).toBe(all.length);
+      expect(all.every(f => { const [x, y] = f.geometry.coordinates[0][0]; return x > w - .005 && x < e + .005 && y > s - .005 && y < north + .005; })).toBe(true);
+    });
+  });
+  it("states missing facts and keeps floors separate from height", () => {
+    const facts = Object.fromEntries(detail.buildingFacts(make({ detail: "x", src: "google", conf: .83, hs: 7, floors: 2 })));
+    expect(facts).toMatchObject({ Class: "Not recorded", Roof: "Not recorded", Height: "7.0 m (satellite estimate, 2023)", "Floor check": "6 m at 3 m per floor", Outline: "Google Open Buildings, 83% model confidence" });
+    expect(Object.fromEntries(detail.buildingFacts(make({ render_height: 5 }))).Height).toContain("likely provider default");
+  });
+  it("draws only the outline when the height is unknown", () => {
+    const flat = buildingPreview(make({}), { illustrative: true });
+    expect(flat.canIllustrate).toBe(false); expect(flat.view.querySelector(".preview-face")).toBeNull(); expect(flat.caption()).toMatch(/^Outline only/);
+  });
+  it("shows the walls that face the viewer and labels illustrative details", () => {
+    const ring = [[0, 0], [10, 0], [10, 6], [0, 6], [0, 0]];
+    expect(project(buildFaces([ring], 6), 0).map(f => f.kind)).toEqual(["wall", "roof"]);
+    expect(project(buildFaces([[...ring].reverse()], 6), 30).map(f => f.kind)).toEqual(["wall", "wall", "roof"]);
+    expect(buildFaces([ring], 6, { gable: true }).filter(f => f.kind === "roof")).toHaveLength(2);
+    const p = buildingPreview(make({ hs: 6 })); expect(p.view.querySelector(".preview-window")).toBeNull();
+    p.setIllustrative(true); expect(p.view.querySelector(".preview-window")).toBeTruthy(); expect(p.caption()).toContain("not a reconstruction");
+  });
+  it("keeps raw extracts out of the public folder", () => {
+    const big = readdirSync(resolve(dir, ".."), { recursive: true }).filter(f => /json$/.test(f) && statSync(resolve(dir, "..", f)).size > 5e6);
+    expect(big).toEqual([]);
+  });
+});
+
 describe("Atlas page", () => {
   const $ = id => document.getElementById(id), handlers = {}, flights = [];
   let app;
@@ -127,6 +170,16 @@ describe("Atlas page", () => {
     expect($("feature-coverage").textContent).toContain("snapshot 2026-05-31");
     expect(flights[0].center[0]).toBeCloseTo(4.548, 2);
     $("clear-selection").click(); expect($("focus").disabled).toBe(true);
+  });
+  it("inspects a building, focuses it and leaves focus with Escape", async () => {
+    await vi.waitFor(() => expect(app.state.detail.status).toBe("ok"));
+    expect($("detail-coverage").textContent).toContain("11,378 buildings");
+    app.selectFeature({ type: "Feature", geometry: { type: "Polygon", coordinates: square(4.55, 8.49, .0002) }, properties: { kind: "Building footprint", name: "Mapped building", render_height: 5 } });
+    expect($("feature-detail").textContent).toContain("likely provider default"); expect($("illustrative").disabled).toBe(true);
+    flights.length = 0; $("focus-building").click();
+    expect(flights[0].zoom).toBeGreaterThan(16); expect($("stage").dataset.focus).toBe("true"); expect($("focus-building").textContent).toBe("Exit focus");
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect($("stage").dataset.focus).toBeUndefined(); expect(app.state.focus).toBeNull(); $("clear-selection").click();
   });
   it("explains an empty search", () => {
     $("search").value = "zzzz"; $("search").dispatchEvent(new Event("input"));
