@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-24T10:39:15.447Z",
+  "checkedAt": "2026-12-24T11:18:34.169Z",
   "browser": "159.0.4402.78",
   "failed": [],
   "results": [
@@ -11,12 +11,15 @@
       },
       "passed": [
         "layout ",
+        "no building detail is fetched before zooming in",
         "satellite style active",
         "layer toggle hides the boundary",
         "ilorin preset renders streets",
         "blocks preset renders streets",
         "tanke preset renders streets",
         "unilorin preset renders streets",
+        "UNILORIN detail replaces the default volumes",
+        "outside the pilots the basic volumes return",
         "workflow labelled simulated",
         "workflow link opens the replay",
         "no page errors "
@@ -46,8 +49,11 @@
         "road class filter changes map and count",
         "a building is clear to click",
         "click selects one building outline",
-        "height labelled as provider value",
+        "height names its source and a missing roof is stated",
         "layout with both panels ",
+        "focus frames the building and respects reduced motion",
+        "preview turns from the keyboard",
+        "Escape leaves focus",
         "amenity list matches its count",
         "saved location restores camera and style",
         "map-only hides the workspace",
