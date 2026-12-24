@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "sources": [
+    {
+      "name": "Overture Maps Buildings 2026-12-16.0",
+      "license": "ODbL 1.0",
+      "url": "https://docs.overturemaps.org/attribution/",
+      "note": "Outlines and tags from OpenStreetMap, Google Open Buildings and Microsoft ML Buildings. Outline precision about 0.6 m."
+    },
+    {
+      "name": "Google Open Buildings 2.5D Temporal v1",
+      "license": "CC BY 4.0",
+      "url": "https://sites.research.google/gr/open-buildings/temporal/",
+      "date": "2023-06-30",
+      "note": "Model estimate from Sentinel-2, about 4 m effective detail. Google reports 1.5 m mean error, measured outside Africa."
+    }
+  ],
+  "areas": [
+    {
+      "id": "ago-market",
+      "label": "Ago Market, Ilorin",
+      "bbox": [
+        4.535,
+        8.488,
+        4.56,
+        8.5
+      ],
+      "file": "buildings-ago-market-d56eb1060b79239c.json",
+      "coverage": {
+        "buildings": 11378,
+        "recordedHeight": {
+          "count": 0,
+          "percent": 0
+        },
+        "satelliteHeight": {
+          "count": 8739,
+          "percent": 76.8
+        },
+        "anyHeight": {
+          "count": 8739,
+          "percent": 76.8
+        },
+        "floors": {
+          "count": 0,
+          "percent": 0
+        },
+        "classification": {
+          "count": 40,
+          "percent": 0.4
+        },
+        "roof": {
+          "count": 0,
+          "percent": 0
+        },
+        "parts": {
+          "count": 0,
+          "percent": 0
+        },
+        "named": {
+          "count": 36,
+          "percent": 0.3
+        },
+        "outlines": {
+          "osm": 5047,
+          "google": 5668,
+          "microsoft": 663
+        },
+        "partShapes": 0
+      }
+    },
+    {
+      "id": "unilorin",
+      "label": "UNILORIN campus",
+      "bbox": [
+        4.665,
+        8.48,
+        4.685,
+        8.496
+      ],
+      "file": "buildings-unilorin-a7240fdfd8de410c.json",
+      "coverage": {
+        "buildings": 835,
+        "recordedHeight": {
+          "count": 0,
+          "percent": 0
+        },
+        "satelliteHeight": {
+          "count": 485,
+          "percent": 58.1
+        },
+        "anyHeight": {
+          "count": 491,
+          "percent": 58.8
+        },
+        "floors": {
+          "count": 53,
+          "percent": 6.3
+        },
+        "classification": {
+          "count": 23,
+          "percent": 2.8
+        },
+        "roof": {
+          "count": 0,
+          "percent": 0
+        },
+        "parts": {
+          "count": 0,
+          "percent": 0
+        },
+        "named": {
+          "count": 54,
+          "percent": 6.5
+        },
+        "outlines": {
+          "osm": 55,
+          "google": 702,
+          "microsoft": 78
+        },
+        "partShapes": 0
+      }
+    }
+  ]
+}
