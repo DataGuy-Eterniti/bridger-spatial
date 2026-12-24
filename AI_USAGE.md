@@ -48,3 +48,11 @@ The participant directed, reviewed and tested all AI output. This file records w
 | 20 Dec | Claude Code | Spatial test TypeScript fixes: removed unsupported `exact: true` option from 4 `getByRole` calls in `spatial.test.tsx` | Edited `frontend/src/test/spatial.test.tsx` | Participant verified fix | `tsc --noEmit` clean; `vitest run` → 68/68 passed |
 
 - BRIDGER Spatial v2: ChatGPT assisted with the geographic command-map code, OSM import pipeline, offline tests, and restoration of the historical spatial test cases from the supplied log. The human maintainer must review and validate installation and deployment.
+
+### 23 December 2026 · BRIDGER Atlas showcase
+
+Under the maintainer's direction, OpenAI Codex inspected the current Atlas map, presets, workflow and official logo. Codex wrote the three local Playwright and FFmpeg scripts, designed the title animation, camera paths, transitions and captions, and prepared the recording guide and gallery. Source imagery came from the running application. The map recorder selected the University of Ilorin tile feature through the existing inspector. The Three.js sequence used the synthetic S02 replay. Codex ran the local build and tests (281 backend passed, one live test deselected, 68 frontend passed with a longer timeout). No generative city imagery, paid model calls, native PICO testing or publication were involved. Human review remains with the maintainer.
+
+### 23 December 2026 · Atlas cinematic V2
+
+OpenAI Codex reviewed the supplied production brief, four visual references, PICO SVG and score files. It surveyed loaded map features, identified an Ilorin block cluster using the existing local inventory, revised the Street detail layers and inspector, and added two camera presets. Codex wrote the V2 capture and composition scripts, selected camera paths and musical edit points, used the existing synthetic workflow captures, and prepared the second gallery and documentation. The owner supplied the soundtrack, identified in the handoff as an original OpenAI Sound generation. The reference images informed visual direction only. PICO branding is for project context. Publication and rights review remain with the maintainer.
